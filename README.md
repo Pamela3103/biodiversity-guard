@@ -22,15 +22,26 @@ biodiversity-guard/
 ├── database/             # Esquema, vista y seguridad de PostgreSQL
 ├── docs/                 # Informe del proyecto
 ├── models/
-│   └── baseline/         # Artefactos de los modelos baseline
-└── notebooks/            # EDA, preparación/modelado e integración
+│   ├── baseline/         # Modelos baseline (Hito 2: lineal y logística)
+│   └── final/            # Modelos finales (RF y CatBoost) + preprocesadores + métricas
+├── notebooks/            # EDA, preparación, experimentación, entrenamiento e integración
+└── src/                  # Script reproducible de entrenamiento de los modelos finales
 ```
 
 ## Orden de trabajo de los notebooks
 
 1. `01_EDA_Biodiversity_Guard.ipynb`: análisis exploratorio.
-2. `02_Preparacion_y_Modelado.ipynb`: limpieza, preparación, entrenamiento y evaluación.
-3. `03_Integracion_con_Supabase.ipynb`: migración de datos y consulta de la base.
+2. `02_Preparacion_y_Modelado.ipynb`: limpieza, preparación y modelos baseline (Hito 2).
+3. `03_Experimentacion_Modelos.ipynb`: comparación de algoritmos y ajuste de hiperparámetros
+   con validación temporal por bloques (Frente 1 y Frente 2).
+4. `04_Entrenamiento_Modelos_Finales.ipynb`: entrenamiento de los modelos finales
+   (Random Forest para el Frente 1, CatBoost + SMOTENC para el Frente 2) y evaluación
+   sobre el conjunto de prueba 2023.
+5. `05_Integracion_con_Supabase.ipynb`: migración de datos y consulta de la base.
+
+El entrenamiento final también está disponible como script reproducible fuera de Colab:
+`python src/entrenar_modelos_finales.py` (dependencias en `src/requirements.txt`). Lee
+`data/raw/` y regenera `models/final/` y `data/predictions/`.
 
 El notebook de integración requiere configurar `DATABASE_URL` como secreto
 de Google Colab o variable de entorno local. No escribas credenciales
@@ -97,11 +108,18 @@ la base de producción sin respaldo y revisión.
 
 - `data/raw/`: dataset original.
 - `data/processed/`: dataset limpio y datasets de ambos frentes.
-- `data/predictions/`: predicciones exportadas.
-- `models/baseline/`: artefactos correspondientes a los modelos baseline.
+- `data/predictions/`: predicciones finales exportadas (Frente 1: Random Forest;
+  Frente 2: CatBoost).
+- `models/baseline/`: modelos baseline del Hito 2 (regresión lineal y logística).
+- `models/final/`: modelos finales y sus preprocesadores, más `metricas_finales.json`.
 
-Los modelos avanzados y los CSV de predicciones deben identificarse
-claramente según su versión y procedencia.
+Métricas finales sobre el conjunto de prueba 2023:
+
+- Frente 1 (Random Forest): MAE ≈ 4.16 ha, RMSE ≈ 6.10 ha, R² ≈ 0.56.
+- Frente 2 (CatBoost): Accuracy ≈ 0.93, F1 macro ≈ 0.84, recall de la clase CRÍTICO = 1.00.
+
+El CSV de predicciones y los artefactos de `models/final/` se regeneran con
+`src/entrenar_modelos_finales.py`, por lo que su versión y procedencia quedan trazables.
 
 ## Seguridad
 

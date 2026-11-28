@@ -1,241 +1,241 @@
 anp_codi,fecha_observacion,nivel_riesgo_estimado,modelo_utilizado
-BP01,2023-01-01,ALTO,Random Forest ajustado
-BP02,2023-01-01,ALTO,Random Forest ajustado
-BP04,2023-01-01,ALTO,Random Forest ajustado
-PN01,2023-01-01,MODERADO,Random Forest ajustado
-PN02,2023-01-01,MODERADO,Random Forest ajustado
-PN04,2023-01-01,BAJO,Random Forest ajustado
-PN05,2023-01-01,ALTO,Random Forest ajustado
-PN10,2023-01-01,MODERADO,Random Forest ajustado
-RC01,2023-01-01,MODERADO,Random Forest ajustado
-RC02,2023-01-01,MODERADO,Random Forest ajustado
-RC05,2023-01-01,ALTO,Random Forest ajustado
-RC06,2023-01-01,MODERADO,Random Forest ajustado
-RC07,2023-01-01,MODERADO,Random Forest ajustado
-RC08,2023-01-01,MODERADO,Random Forest ajustado
-RC10,2023-01-01,BAJO,Random Forest ajustado
-RN01,2023-01-01,ALTO,Random Forest ajustado
-RN02,2023-01-01,ALTO,Random Forest ajustado
-RN03,2023-01-01,ALTO,Random Forest ajustado
-SN01,2023-01-01,MODERADO,Random Forest ajustado
-SN03,2023-01-01,BAJO,Random Forest ajustado
-BP01,2023-02-01,ALTO,Random Forest ajustado
-BP02,2023-02-01,ALTO,Random Forest ajustado
-BP04,2023-02-01,MODERADO,Random Forest ajustado
-PN01,2023-02-01,ALTO,Random Forest ajustado
-PN02,2023-02-01,ALTO,Random Forest ajustado
-PN04,2023-02-01,MODERADO,Random Forest ajustado
-PN05,2023-02-01,MODERADO,Random Forest ajustado
-PN10,2023-02-01,ALTO,Random Forest ajustado
-RC01,2023-02-01,ALTO,Random Forest ajustado
-RC02,2023-02-01,ALTO,Random Forest ajustado
-RC05,2023-02-01,ALTO,Random Forest ajustado
-RC06,2023-02-01,MODERADO,Random Forest ajustado
-RC07,2023-02-01,ALTO,Random Forest ajustado
-RC08,2023-02-01,MODERADO,Random Forest ajustado
-RC10,2023-02-01,BAJO,Random Forest ajustado
-RN01,2023-02-01,ALTO,Random Forest ajustado
-RN02,2023-02-01,MODERADO,Random Forest ajustado
-RN03,2023-02-01,ALTO,Random Forest ajustado
-SN01,2023-02-01,ALTO,Random Forest ajustado
-SN03,2023-02-01,ALTO,Random Forest ajustado
-BP01,2023-03-01,ALTO,Random Forest ajustado
-BP02,2023-03-01,ALTO,Random Forest ajustado
-BP04,2023-03-01,ALTO,Random Forest ajustado
-PN01,2023-03-01,BAJO,Random Forest ajustado
-PN02,2023-03-01,MODERADO,Random Forest ajustado
-PN04,2023-03-01,ALTO,Random Forest ajustado
-PN05,2023-03-01,ALTO,Random Forest ajustado
-PN10,2023-03-01,MODERADO,Random Forest ajustado
-RC01,2023-03-01,ALTO,Random Forest ajustado
-RC02,2023-03-01,MODERADO,Random Forest ajustado
-RC05,2023-03-01,MODERADO,Random Forest ajustado
-RC06,2023-03-01,MODERADO,Random Forest ajustado
-RC07,2023-03-01,BAJO,Random Forest ajustado
-RC08,2023-03-01,MODERADO,Random Forest ajustado
-RC10,2023-03-01,ALTO,Random Forest ajustado
-RN01,2023-03-01,ALTO,Random Forest ajustado
-RN02,2023-03-01,ALTO,Random Forest ajustado
-RN03,2023-03-01,ALTO,Random Forest ajustado
-SN01,2023-03-01,BAJO,Random Forest ajustado
-SN03,2023-03-01,ALTO,Random Forest ajustado
-BP01,2023-04-01,ALTO,Random Forest ajustado
-BP02,2023-04-01,ALTO,Random Forest ajustado
-BP04,2023-04-01,MODERADO,Random Forest ajustado
-PN01,2023-04-01,MODERADO,Random Forest ajustado
-PN02,2023-04-01,MODERADO,Random Forest ajustado
-PN04,2023-04-01,MODERADO,Random Forest ajustado
-PN05,2023-04-01,ALTO,Random Forest ajustado
-PN10,2023-04-01,MODERADO,Random Forest ajustado
-RC01,2023-04-01,MODERADO,Random Forest ajustado
-RC02,2023-04-01,BAJO,Random Forest ajustado
-RC05,2023-04-01,MODERADO,Random Forest ajustado
-RC06,2023-04-01,MODERADO,Random Forest ajustado
-RC07,2023-04-01,ALTO,Random Forest ajustado
-RC08,2023-04-01,ALTO,Random Forest ajustado
-RC10,2023-04-01,MODERADO,Random Forest ajustado
-RN01,2023-04-01,ALTO,Random Forest ajustado
-RN02,2023-04-01,ALTO,Random Forest ajustado
-RN03,2023-04-01,ALTO,Random Forest ajustado
-SN01,2023-04-01,ALTO,Random Forest ajustado
-SN03,2023-04-01,ALTO,Random Forest ajustado
-BP01,2023-05-01,CRÍTICO,Random Forest ajustado
-BP02,2023-05-01,ALTO,Random Forest ajustado
-BP04,2023-05-01,CRÍTICO,Random Forest ajustado
-PN01,2023-05-01,CRÍTICO,Random Forest ajustado
-PN02,2023-05-01,CRÍTICO,Random Forest ajustado
-PN04,2023-05-01,MODERADO,Random Forest ajustado
-PN05,2023-05-01,ALTO,Random Forest ajustado
-PN10,2023-05-01,CRÍTICO,Random Forest ajustado
-RC01,2023-05-01,ALTO,Random Forest ajustado
-RC02,2023-05-01,CRÍTICO,Random Forest ajustado
-RC05,2023-05-01,CRÍTICO,Random Forest ajustado
-RC06,2023-05-01,MODERADO,Random Forest ajustado
-RC07,2023-05-01,MODERADO,Random Forest ajustado
-RC08,2023-05-01,CRÍTICO,Random Forest ajustado
-RC10,2023-05-01,CRÍTICO,Random Forest ajustado
-RN01,2023-05-01,CRÍTICO,Random Forest ajustado
-RN02,2023-05-01,CRÍTICO,Random Forest ajustado
-RN03,2023-05-01,CRÍTICO,Random Forest ajustado
-SN01,2023-05-01,CRÍTICO,Random Forest ajustado
-SN03,2023-05-01,CRÍTICO,Random Forest ajustado
-BP01,2023-06-01,CRÍTICO,Random Forest ajustado
-BP02,2023-06-01,CRÍTICO,Random Forest ajustado
-BP04,2023-06-01,CRÍTICO,Random Forest ajustado
-PN01,2023-06-01,CRÍTICO,Random Forest ajustado
-PN02,2023-06-01,CRÍTICO,Random Forest ajustado
-PN04,2023-06-01,CRÍTICO,Random Forest ajustado
-PN05,2023-06-01,ALTO,Random Forest ajustado
-PN10,2023-06-01,CRÍTICO,Random Forest ajustado
-RC01,2023-06-01,CRÍTICO,Random Forest ajustado
-RC02,2023-06-01,CRÍTICO,Random Forest ajustado
-RC05,2023-06-01,MODERADO,Random Forest ajustado
-RC06,2023-06-01,CRÍTICO,Random Forest ajustado
-RC07,2023-06-01,MODERADO,Random Forest ajustado
-RC08,2023-06-01,CRÍTICO,Random Forest ajustado
-RC10,2023-06-01,CRÍTICO,Random Forest ajustado
-RN01,2023-06-01,CRÍTICO,Random Forest ajustado
-RN02,2023-06-01,CRÍTICO,Random Forest ajustado
-RN03,2023-06-01,CRÍTICO,Random Forest ajustado
-SN01,2023-06-01,CRÍTICO,Random Forest ajustado
-SN03,2023-06-01,CRÍTICO,Random Forest ajustado
-BP01,2023-07-01,CRÍTICO,Random Forest ajustado
-BP02,2023-07-01,ALTO,Random Forest ajustado
-BP04,2023-07-01,CRÍTICO,Random Forest ajustado
-PN01,2023-07-01,CRÍTICO,Random Forest ajustado
-PN02,2023-07-01,CRÍTICO,Random Forest ajustado
-PN04,2023-07-01,MODERADO,Random Forest ajustado
-PN05,2023-07-01,ALTO,Random Forest ajustado
-PN10,2023-07-01,CRÍTICO,Random Forest ajustado
-RC01,2023-07-01,CRÍTICO,Random Forest ajustado
-RC02,2023-07-01,CRÍTICO,Random Forest ajustado
-RC05,2023-07-01,CRÍTICO,Random Forest ajustado
-RC06,2023-07-01,CRÍTICO,Random Forest ajustado
-RC07,2023-07-01,CRÍTICO,Random Forest ajustado
-RC08,2023-07-01,CRÍTICO,Random Forest ajustado
-RC10,2023-07-01,CRÍTICO,Random Forest ajustado
-RN01,2023-07-01,CRÍTICO,Random Forest ajustado
-RN02,2023-07-01,CRÍTICO,Random Forest ajustado
-RN03,2023-07-01,CRÍTICO,Random Forest ajustado
-SN01,2023-07-01,CRÍTICO,Random Forest ajustado
-SN03,2023-07-01,ALTO,Random Forest ajustado
-BP01,2023-08-01,CRÍTICO,Random Forest ajustado
-BP02,2023-08-01,ALTO,Random Forest ajustado
-BP04,2023-08-01,CRÍTICO,Random Forest ajustado
-PN01,2023-08-01,CRÍTICO,Random Forest ajustado
-PN02,2023-08-01,CRÍTICO,Random Forest ajustado
-PN04,2023-08-01,CRÍTICO,Random Forest ajustado
-PN05,2023-08-01,CRÍTICO,Random Forest ajustado
-PN10,2023-08-01,CRÍTICO,Random Forest ajustado
-RC01,2023-08-01,CRÍTICO,Random Forest ajustado
-RC02,2023-08-01,CRÍTICO,Random Forest ajustado
-RC05,2023-08-01,CRÍTICO,Random Forest ajustado
-RC06,2023-08-01,CRÍTICO,Random Forest ajustado
-RC07,2023-08-01,CRÍTICO,Random Forest ajustado
-RC08,2023-08-01,CRÍTICO,Random Forest ajustado
-RC10,2023-08-01,CRÍTICO,Random Forest ajustado
-RN01,2023-08-01,CRÍTICO,Random Forest ajustado
-RN02,2023-08-01,CRÍTICO,Random Forest ajustado
-RN03,2023-08-01,CRÍTICO,Random Forest ajustado
-SN01,2023-08-01,CRÍTICO,Random Forest ajustado
-SN03,2023-08-01,ALTO,Random Forest ajustado
-BP01,2023-09-01,CRÍTICO,Random Forest ajustado
-BP02,2023-09-01,ALTO,Random Forest ajustado
-BP04,2023-09-01,ALTO,Random Forest ajustado
-PN01,2023-09-01,CRÍTICO,Random Forest ajustado
-PN02,2023-09-01,CRÍTICO,Random Forest ajustado
-PN04,2023-09-01,CRÍTICO,Random Forest ajustado
-PN05,2023-09-01,CRÍTICO,Random Forest ajustado
-PN10,2023-09-01,CRÍTICO,Random Forest ajustado
-RC01,2023-09-01,CRÍTICO,Random Forest ajustado
-RC02,2023-09-01,CRÍTICO,Random Forest ajustado
-RC05,2023-09-01,MODERADO,Random Forest ajustado
-RC06,2023-09-01,CRÍTICO,Random Forest ajustado
-RC07,2023-09-01,CRÍTICO,Random Forest ajustado
-RC08,2023-09-01,CRÍTICO,Random Forest ajustado
-RC10,2023-09-01,MODERADO,Random Forest ajustado
-RN01,2023-09-01,CRÍTICO,Random Forest ajustado
-RN02,2023-09-01,CRÍTICO,Random Forest ajustado
-RN03,2023-09-01,CRÍTICO,Random Forest ajustado
-SN01,2023-09-01,CRÍTICO,Random Forest ajustado
-SN03,2023-09-01,ALTO,Random Forest ajustado
-BP01,2023-10-01,CRÍTICO,Random Forest ajustado
-BP02,2023-10-01,CRÍTICO,Random Forest ajustado
-BP04,2023-10-01,ALTO,Random Forest ajustado
-PN01,2023-10-01,CRÍTICO,Random Forest ajustado
-PN02,2023-10-01,CRÍTICO,Random Forest ajustado
-PN04,2023-10-01,CRÍTICO,Random Forest ajustado
-PN05,2023-10-01,ALTO,Random Forest ajustado
-PN10,2023-10-01,CRÍTICO,Random Forest ajustado
-RC01,2023-10-01,CRÍTICO,Random Forest ajustado
-RC02,2023-10-01,CRÍTICO,Random Forest ajustado
-RC05,2023-10-01,CRÍTICO,Random Forest ajustado
-RC06,2023-10-01,CRÍTICO,Random Forest ajustado
-RC07,2023-10-01,CRÍTICO,Random Forest ajustado
-RC08,2023-10-01,CRÍTICO,Random Forest ajustado
-RC10,2023-10-01,CRÍTICO,Random Forest ajustado
-RN01,2023-10-01,CRÍTICO,Random Forest ajustado
-RN02,2023-10-01,CRÍTICO,Random Forest ajustado
-RN03,2023-10-01,ALTO,Random Forest ajustado
-SN01,2023-10-01,CRÍTICO,Random Forest ajustado
-SN03,2023-10-01,CRÍTICO,Random Forest ajustado
-BP01,2023-11-01,MODERADO,Random Forest ajustado
-BP02,2023-11-01,ALTO,Random Forest ajustado
-BP04,2023-11-01,ALTO,Random Forest ajustado
-PN01,2023-11-01,MODERADO,Random Forest ajustado
-PN02,2023-11-01,ALTO,Random Forest ajustado
-PN04,2023-11-01,ALTO,Random Forest ajustado
-PN05,2023-11-01,MODERADO,Random Forest ajustado
-PN10,2023-11-01,ALTO,Random Forest ajustado
-RC01,2023-11-01,ALTO,Random Forest ajustado
-RC02,2023-11-01,ALTO,Random Forest ajustado
-RC05,2023-11-01,MODERADO,Random Forest ajustado
-RC06,2023-11-01,MODERADO,Random Forest ajustado
-RC07,2023-11-01,MODERADO,Random Forest ajustado
-RC08,2023-11-01,ALTO,Random Forest ajustado
-RC10,2023-11-01,MODERADO,Random Forest ajustado
-RN01,2023-11-01,MODERADO,Random Forest ajustado
-RN02,2023-11-01,ALTO,Random Forest ajustado
-RN03,2023-11-01,ALTO,Random Forest ajustado
-SN01,2023-11-01,MODERADO,Random Forest ajustado
-SN03,2023-11-01,ALTO,Random Forest ajustado
-BP01,2023-12-01,ALTO,Random Forest ajustado
-BP02,2023-12-01,ALTO,Random Forest ajustado
-BP04,2023-12-01,ALTO,Random Forest ajustado
-PN01,2023-12-01,MODERADO,Random Forest ajustado
-PN02,2023-12-01,ALTO,Random Forest ajustado
-PN04,2023-12-01,MODERADO,Random Forest ajustado
-PN05,2023-12-01,MODERADO,Random Forest ajustado
-PN10,2023-12-01,ALTO,Random Forest ajustado
-RC01,2023-12-01,MODERADO,Random Forest ajustado
-RC02,2023-12-01,ALTO,Random Forest ajustado
-RC05,2023-12-01,BAJO,Random Forest ajustado
-RC06,2023-12-01,ALTO,Random Forest ajustado
-RC07,2023-12-01,ALTO,Random Forest ajustado
-RC08,2023-12-01,MODERADO,Random Forest ajustado
-RC10,2023-12-01,BAJO,Random Forest ajustado
-RN01,2023-12-01,ALTO,Random Forest ajustado
-RN02,2023-12-01,MODERADO,Random Forest ajustado
-RN03,2023-12-01,ALTO,Random Forest ajustado
-SN01,2023-12-01,ALTO,Random Forest ajustado
-SN03,2023-12-01,ALTO,Random Forest ajustado
+BP01,2023-01-01,ALTO,CatBoost
+BP02,2023-01-01,MODERADO,CatBoost
+BP04,2023-01-01,MODERADO,CatBoost
+PN01,2023-01-01,ALTO,CatBoost
+PN02,2023-01-01,MODERADO,CatBoost
+PN04,2023-01-01,BAJO,CatBoost
+PN05,2023-01-01,ALTO,CatBoost
+PN10,2023-01-01,MODERADO,CatBoost
+RC01,2023-01-01,ALTO,CatBoost
+RC02,2023-01-01,BAJO,CatBoost
+RC05,2023-01-01,ALTO,CatBoost
+RC06,2023-01-01,ALTO,CatBoost
+RC07,2023-01-01,MODERADO,CatBoost
+RC08,2023-01-01,BAJO,CatBoost
+RC10,2023-01-01,BAJO,CatBoost
+RN01,2023-01-01,MODERADO,CatBoost
+RN02,2023-01-01,ALTO,CatBoost
+RN03,2023-01-01,ALTO,CatBoost
+SN01,2023-01-01,MODERADO,CatBoost
+SN03,2023-01-01,MODERADO,CatBoost
+BP01,2023-02-01,MODERADO,CatBoost
+BP02,2023-02-01,ALTO,CatBoost
+BP04,2023-02-01,BAJO,CatBoost
+PN01,2023-02-01,MODERADO,CatBoost
+PN02,2023-02-01,MODERADO,CatBoost
+PN04,2023-02-01,MODERADO,CatBoost
+PN05,2023-02-01,MODERADO,CatBoost
+PN10,2023-02-01,ALTO,CatBoost
+RC01,2023-02-01,MODERADO,CatBoost
+RC02,2023-02-01,ALTO,CatBoost
+RC05,2023-02-01,MODERADO,CatBoost
+RC06,2023-02-01,MODERADO,CatBoost
+RC07,2023-02-01,MODERADO,CatBoost
+RC08,2023-02-01,ALTO,CatBoost
+RC10,2023-02-01,BAJO,CatBoost
+RN01,2023-02-01,MODERADO,CatBoost
+RN02,2023-02-01,ALTO,CatBoost
+RN03,2023-02-01,ALTO,CatBoost
+SN01,2023-02-01,MODERADO,CatBoost
+SN03,2023-02-01,ALTO,CatBoost
+BP01,2023-03-01,MODERADO,CatBoost
+BP02,2023-03-01,ALTO,CatBoost
+BP04,2023-03-01,ALTO,CatBoost
+PN01,2023-03-01,ALTO,CatBoost
+PN02,2023-03-01,ALTO,CatBoost
+PN04,2023-03-01,ALTO,CatBoost
+PN05,2023-03-01,MODERADO,CatBoost
+PN10,2023-03-01,BAJO,CatBoost
+RC01,2023-03-01,ALTO,CatBoost
+RC02,2023-03-01,MODERADO,CatBoost
+RC05,2023-03-01,BAJO,CatBoost
+RC06,2023-03-01,MODERADO,CatBoost
+RC07,2023-03-01,ALTO,CatBoost
+RC08,2023-03-01,MODERADO,CatBoost
+RC10,2023-03-01,MODERADO,CatBoost
+RN01,2023-03-01,MODERADO,CatBoost
+RN02,2023-03-01,ALTO,CatBoost
+RN03,2023-03-01,MODERADO,CatBoost
+SN01,2023-03-01,MODERADO,CatBoost
+SN03,2023-03-01,BAJO,CatBoost
+BP01,2023-04-01,ALTO,CatBoost
+BP02,2023-04-01,MODERADO,CatBoost
+BP04,2023-04-01,BAJO,CatBoost
+PN01,2023-04-01,MODERADO,CatBoost
+PN02,2023-04-01,ALTO,CatBoost
+PN04,2023-04-01,MODERADO,CatBoost
+PN05,2023-04-01,MODERADO,CatBoost
+PN10,2023-04-01,BAJO,CatBoost
+RC01,2023-04-01,ALTO,CatBoost
+RC02,2023-04-01,BAJO,CatBoost
+RC05,2023-04-01,MODERADO,CatBoost
+RC06,2023-04-01,MODERADO,CatBoost
+RC07,2023-04-01,MODERADO,CatBoost
+RC08,2023-04-01,ALTO,CatBoost
+RC10,2023-04-01,ALTO,CatBoost
+RN01,2023-04-01,MODERADO,CatBoost
+RN02,2023-04-01,ALTO,CatBoost
+RN03,2023-04-01,CRÍTICO,CatBoost
+SN01,2023-04-01,ALTO,CatBoost
+SN03,2023-04-01,ALTO,CatBoost
+BP01,2023-05-01,ALTO,CatBoost
+BP02,2023-05-01,CRÍTICO,CatBoost
+BP04,2023-05-01,CRÍTICO,CatBoost
+PN01,2023-05-01,CRÍTICO,CatBoost
+PN02,2023-05-01,CRÍTICO,CatBoost
+PN04,2023-05-01,CRÍTICO,CatBoost
+PN05,2023-05-01,CRÍTICO,CatBoost
+PN10,2023-05-01,CRÍTICO,CatBoost
+RC01,2023-05-01,MODERADO,CatBoost
+RC02,2023-05-01,CRÍTICO,CatBoost
+RC05,2023-05-01,MODERADO,CatBoost
+RC06,2023-05-01,MODERADO,CatBoost
+RC07,2023-05-01,MODERADO,CatBoost
+RC08,2023-05-01,ALTO,CatBoost
+RC10,2023-05-01,CRÍTICO,CatBoost
+RN01,2023-05-01,CRÍTICO,CatBoost
+RN02,2023-05-01,CRÍTICO,CatBoost
+RN03,2023-05-01,CRÍTICO,CatBoost
+SN01,2023-05-01,MODERADO,CatBoost
+SN03,2023-05-01,CRÍTICO,CatBoost
+BP01,2023-06-01,CRÍTICO,CatBoost
+BP02,2023-06-01,ALTO,CatBoost
+BP04,2023-06-01,CRÍTICO,CatBoost
+PN01,2023-06-01,CRÍTICO,CatBoost
+PN02,2023-06-01,CRÍTICO,CatBoost
+PN04,2023-06-01,MODERADO,CatBoost
+PN05,2023-06-01,MODERADO,CatBoost
+PN10,2023-06-01,CRÍTICO,CatBoost
+RC01,2023-06-01,CRÍTICO,CatBoost
+RC02,2023-06-01,MODERADO,CatBoost
+RC05,2023-06-01,MODERADO,CatBoost
+RC06,2023-06-01,CRÍTICO,CatBoost
+RC07,2023-06-01,MODERADO,CatBoost
+RC08,2023-06-01,CRÍTICO,CatBoost
+RC10,2023-06-01,CRÍTICO,CatBoost
+RN01,2023-06-01,CRÍTICO,CatBoost
+RN02,2023-06-01,CRÍTICO,CatBoost
+RN03,2023-06-01,CRÍTICO,CatBoost
+SN01,2023-06-01,CRÍTICO,CatBoost
+SN03,2023-06-01,CRÍTICO,CatBoost
+BP01,2023-07-01,ALTO,CatBoost
+BP02,2023-07-01,ALTO,CatBoost
+BP04,2023-07-01,ALTO,CatBoost
+PN01,2023-07-01,CRÍTICO,CatBoost
+PN02,2023-07-01,CRÍTICO,CatBoost
+PN04,2023-07-01,CRÍTICO,CatBoost
+PN05,2023-07-01,ALTO,CatBoost
+PN10,2023-07-01,MODERADO,CatBoost
+RC01,2023-07-01,MODERADO,CatBoost
+RC02,2023-07-01,MODERADO,CatBoost
+RC05,2023-07-01,CRÍTICO,CatBoost
+RC06,2023-07-01,ALTO,CatBoost
+RC07,2023-07-01,CRÍTICO,CatBoost
+RC08,2023-07-01,ALTO,CatBoost
+RC10,2023-07-01,CRÍTICO,CatBoost
+RN01,2023-07-01,MODERADO,CatBoost
+RN02,2023-07-01,MODERADO,CatBoost
+RN03,2023-07-01,CRÍTICO,CatBoost
+SN01,2023-07-01,CRÍTICO,CatBoost
+SN03,2023-07-01,ALTO,CatBoost
+BP01,2023-08-01,CRÍTICO,CatBoost
+BP02,2023-08-01,CRÍTICO,CatBoost
+BP04,2023-08-01,ALTO,CatBoost
+PN01,2023-08-01,MODERADO,CatBoost
+PN02,2023-08-01,CRÍTICO,CatBoost
+PN04,2023-08-01,ALTO,CatBoost
+PN05,2023-08-01,CRÍTICO,CatBoost
+PN10,2023-08-01,CRÍTICO,CatBoost
+RC01,2023-08-01,CRÍTICO,CatBoost
+RC02,2023-08-01,MODERADO,CatBoost
+RC05,2023-08-01,CRÍTICO,CatBoost
+RC06,2023-08-01,CRÍTICO,CatBoost
+RC07,2023-08-01,ALTO,CatBoost
+RC08,2023-08-01,CRÍTICO,CatBoost
+RC10,2023-08-01,CRÍTICO,CatBoost
+RN01,2023-08-01,CRÍTICO,CatBoost
+RN02,2023-08-01,CRÍTICO,CatBoost
+RN03,2023-08-01,CRÍTICO,CatBoost
+SN01,2023-08-01,CRÍTICO,CatBoost
+SN03,2023-08-01,ALTO,CatBoost
+BP01,2023-09-01,CRÍTICO,CatBoost
+BP02,2023-09-01,ALTO,CatBoost
+BP04,2023-09-01,CRÍTICO,CatBoost
+PN01,2023-09-01,CRÍTICO,CatBoost
+PN02,2023-09-01,CRÍTICO,CatBoost
+PN04,2023-09-01,CRÍTICO,CatBoost
+PN05,2023-09-01,ALTO,CatBoost
+PN10,2023-09-01,MODERADO,CatBoost
+RC01,2023-09-01,ALTO,CatBoost
+RC02,2023-09-01,CRÍTICO,CatBoost
+RC05,2023-09-01,MODERADO,CatBoost
+RC06,2023-09-01,CRÍTICO,CatBoost
+RC07,2023-09-01,CRÍTICO,CatBoost
+RC08,2023-09-01,CRÍTICO,CatBoost
+RC10,2023-09-01,MODERADO,CatBoost
+RN01,2023-09-01,MODERADO,CatBoost
+RN02,2023-09-01,CRÍTICO,CatBoost
+RN03,2023-09-01,CRÍTICO,CatBoost
+SN01,2023-09-01,CRÍTICO,CatBoost
+SN03,2023-09-01,CRÍTICO,CatBoost
+BP01,2023-10-01,CRÍTICO,CatBoost
+BP02,2023-10-01,CRÍTICO,CatBoost
+BP04,2023-10-01,ALTO,CatBoost
+PN01,2023-10-01,CRÍTICO,CatBoost
+PN02,2023-10-01,MODERADO,CatBoost
+PN04,2023-10-01,CRÍTICO,CatBoost
+PN05,2023-10-01,ALTO,CatBoost
+PN10,2023-10-01,CRÍTICO,CatBoost
+RC01,2023-10-01,CRÍTICO,CatBoost
+RC02,2023-10-01,MODERADO,CatBoost
+RC05,2023-10-01,CRÍTICO,CatBoost
+RC06,2023-10-01,MODERADO,CatBoost
+RC07,2023-10-01,CRÍTICO,CatBoost
+RC08,2023-10-01,CRÍTICO,CatBoost
+RC10,2023-10-01,CRÍTICO,CatBoost
+RN01,2023-10-01,MODERADO,CatBoost
+RN02,2023-10-01,ALTO,CatBoost
+RN03,2023-10-01,ALTO,CatBoost
+SN01,2023-10-01,CRÍTICO,CatBoost
+SN03,2023-10-01,CRÍTICO,CatBoost
+BP01,2023-11-01,MODERADO,CatBoost
+BP02,2023-11-01,MODERADO,CatBoost
+BP04,2023-11-01,ALTO,CatBoost
+PN01,2023-11-01,MODERADO,CatBoost
+PN02,2023-11-01,ALTO,CatBoost
+PN04,2023-11-01,MODERADO,CatBoost
+PN05,2023-11-01,ALTO,CatBoost
+PN10,2023-11-01,ALTO,CatBoost
+RC01,2023-11-01,ALTO,CatBoost
+RC02,2023-11-01,MODERADO,CatBoost
+RC05,2023-11-01,BAJO,CatBoost
+RC06,2023-11-01,ALTO,CatBoost
+RC07,2023-11-01,BAJO,CatBoost
+RC08,2023-11-01,MODERADO,CatBoost
+RC10,2023-11-01,BAJO,CatBoost
+RN01,2023-11-01,ALTO,CatBoost
+RN02,2023-11-01,MODERADO,CatBoost
+RN03,2023-11-01,ALTO,CatBoost
+SN01,2023-11-01,MODERADO,CatBoost
+SN03,2023-11-01,ALTO,CatBoost
+BP01,2023-12-01,MODERADO,CatBoost
+BP02,2023-12-01,MODERADO,CatBoost
+BP04,2023-12-01,MODERADO,CatBoost
+PN01,2023-12-01,MODERADO,CatBoost
+PN02,2023-12-01,MODERADO,CatBoost
+PN04,2023-12-01,ALTO,CatBoost
+PN05,2023-12-01,MODERADO,CatBoost
+PN10,2023-12-01,MODERADO,CatBoost
+RC01,2023-12-01,ALTO,CatBoost
+RC02,2023-12-01,ALTO,CatBoost
+RC05,2023-12-01,ALTO,CatBoost
+RC06,2023-12-01,ALTO,CatBoost
+RC07,2023-12-01,ALTO,CatBoost
+RC08,2023-12-01,BAJO,CatBoost
+RC10,2023-12-01,MODERADO,CatBoost
+RN01,2023-12-01,ALTO,CatBoost
+RN02,2023-12-01,MODERADO,CatBoost
+RN03,2023-12-01,MODERADO,CatBoost
+SN01,2023-12-01,MODERADO,CatBoost
+SN03,2023-12-01,ALTO,CatBoost

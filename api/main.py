@@ -114,7 +114,7 @@ def obtener_predicciones_frente1(
     anp_codi: Optional[str] = Query(None, description="Código del ANP (ej. BP01)"),
     mes: Optional[str] = Query(None, description="Fecha objetivo YYYY-MM-DD (ej. 2023-08-01)")
 ):
-    """Entrega las hectáreas de deforestación estimadas por el modelo Random Forest ajustado."""
+    """Entrega las hectáreas de deforestación estimadas por el modelo final Random Forest."""
     query = "SELECT * FROM predicciones_frente1 WHERE 1=1"
     params = {}
     if anp_codi:
@@ -134,7 +134,7 @@ def obtener_predicciones_frente2(
     anp_codi: Optional[str] = Query(None, description="Código del ANP (ej. BP01)"),
     nivel_riesgo: Optional[str] = Query(None, description="Filtrar por nivel (BAJO, MODERADO, ALTO, CRÍTICO)")
 ):
-    """Entrega la clasificación de nivel de riesgo de incursión ilegal estimada por Random Forest."""
+    """Entrega la clasificación de nivel de riesgo de incursión ilegal estimada por el modelo final CatBoost."""
     query = "SELECT * FROM predicciones_frente2 WHERE 1=1"
     params = {}
     if anp_codi:

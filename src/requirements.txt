@@ -1,0 +1,7 @@
+# Entrenamiento de los modelos finales (src/entrenar_modelos_finales.py)
+# Versiones alineadas con las usadas en los notebooks de experimentación.
+pandas==2.2.3
+scikit-learn==1.9.1
+catboost==1.2.10
+imbalanced-learn==0.14.2
+joblib
