@@ -26,3 +26,6 @@ Thumbs.db
 # Logs y temporales
 *.log
 *.tmp
+
+# Material del curso (rúbrica, enunciado) — no versionar
+stfu/
