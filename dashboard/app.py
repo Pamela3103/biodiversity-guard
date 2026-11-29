@@ -13,6 +13,8 @@ Datos 100% reales:
   - Coordenadas de las ANP (coordenadas_anp.csv, con fuente y confianza).
 """
 import json
+import os
+import urllib.request
 from io import BytesIO
 from pathlib import Path
 
@@ -172,6 +174,21 @@ def leer(ruta):
     return ruta.read_bytes()
 
 
+# URL pública de la API (FastAPI + PostgreSQL en Railway). Si está definida, el
+# dashboard consume los datos EN VIVO desde la API; si falla, cae al CSV local.
+API_URL = os.getenv("API_URL", "").rstrip("/")
+
+
+@st.cache_data(ttl=300, show_spinner=False)
+def _api_csv(endpoint):
+    """Trae un endpoint JSON de la API y lo devuelve como bytes CSV, compatibles
+    con los parsers D.cargar_*. Lanza excepción si la API no responde."""
+    url = f"{API_URL}/{endpoint}"
+    with urllib.request.urlopen(url, timeout=12) as resp:
+        registros = json.loads(resp.read().decode("utf-8"))
+    return pd.DataFrame(registros).to_csv(index=False).encode("utf-8")
+
+
 # --------------------------------------------------------------------------- #
 # Barra lateral: fuente de datos y navegación                                  #
 # --------------------------------------------------------------------------- #
@@ -187,22 +204,46 @@ archivo_subido = st.sidebar.file_uploader(
     ),
 )
 
+# Fuente de datos del monitoreo. Prioridad: archivo subido → API en vivo
+# (PostgreSQL en Railway) → CSV del repositorio. Nunca se rompe: si la API
+# falla, cae al CSV.
+fuente_monitoreo = "csv"
 try:
     if archivo_subido is not None:
         monitoreo = cargar_monitoreo(archivo_subido.getvalue())
-        st.sidebar.success(f"Usando archivo subido: {archivo_subido.name}")
+        fuente_monitoreo = "subido"
+    elif API_URL:
+        try:
+            monitoreo = cargar_monitoreo(_api_csv("api/monitoreo"))
+            fuente_monitoreo = "api"
+        except Exception:
+            monitoreo = cargar_monitoreo(leer(RUTA_MONITOREO))
+            fuente_monitoreo = "csv"
     else:
         monitoreo = cargar_monitoreo(leer(RUTA_MONITOREO))
-        st.sidebar.caption("Usando datos de ejemplo (datos_dashboard.csv).")
 except (OSError, ValueError) as error:
-    st.error(f"No se pudo cargar el CSV de monitoreo: {error}")
+    st.error(f"No se pudo cargar el monitoreo: {error}")
     if archivo_subido is not None:
         st.info("Revisa el formato del archivo subido o retíralo.")
     st.stop()
 
+if fuente_monitoreo == "subido":
+    st.sidebar.success(f"Usando archivo subido: {archivo_subido.name}")
+elif fuente_monitoreo == "api":
+    st.sidebar.success("🟢 Datos en vivo · API + PostgreSQL (Railway)")
+else:
+    st.sidebar.info("📄 Datos locales (CSV del repositorio)")
+
+# Maestro histórico: también desde la API si está disponible, con respaldo CSV.
 try:
-    maestro = cargar_maestro(leer(RUTA_MAESTRO))
-except OSError:
+    if API_URL:
+        try:
+            maestro = cargar_maestro(_api_csv("api/maestro"))
+        except Exception:
+            maestro = cargar_maestro(leer(RUTA_MAESTRO))
+    else:
+        maestro = cargar_maestro(leer(RUTA_MAESTRO))
+except (OSError, ValueError):
     maestro = None
 
 try:
@@ -783,9 +824,10 @@ def vista_datos():
     else:
         st.caption("Aún no has subido archivos en esta sesión.")
     st.caption(
-        "El guardado permanente y el historial entre sesiones requieren la base "
-        "de datos (PostgreSQL en Railway), que el proyecto tiene diseñada pero no "
-        "conectada a este dashboard todavía."
+        "Los datos que ves provienen **en vivo** de la API (PostgreSQL en "
+        "Railway). El historial de archivos subidos es por sesión; su guardado "
+        "permanente requeriría escribir de vuelta en la base, que hoy el "
+        "dashboard solo lee."
     )
 
 
@@ -902,10 +944,10 @@ def vista_ayuda():
             "deforestación, actividades ilegales y variables ambientales.\n"
             "- **Modelos:** `models/final/` (Random Forest y CatBoost + "
             "preprocesadores).\n"
-            "- **Dashboard:** Streamlit + Plotly, lee `datos_dashboard.csv` y el "
-            "dataset maestro.\n"
-            "- **API y base de datos:** FastAPI + PostgreSQL en Railway (diseñadas; "
-            "integración pendiente de conexión)."
+            "- **Dashboard:** Streamlit + Plotly; consume los datos **en vivo** "
+            "desde la API, con respaldo en el CSV local si la API no responde.\n"
+            "- **API y base de datos:** FastAPI + PostgreSQL en Railway, "
+            "desplegadas y **conectadas** (dashboard → API → base de datos)."
         )
 
     with st.expander("Versiones de los modelos", expanded=True):

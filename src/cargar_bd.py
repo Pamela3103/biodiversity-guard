@@ -109,6 +109,21 @@ def construir_tablas():
     return salida
 
 
+# Tablas que sirven directamente al dashboard. Se cargan VERBATIM (con sus
+# nombres de columna originales) para que la API las entregue tal cual y el
+# dashboard las consuma sin remapear. Se crean/reemplazan con to_sql.
+RUTA_MONITOREO = REPO / "dashboard" / "datos_dashboard.csv"
+RUTA_MAESTRO = REPO / "data" / "raw" / "Master_Dataset_ANP_Final_ML.csv"
+
+
+def construir_tablas_dashboard():
+    """{tabla: DataFrame} para las dos fuentes que consume el dashboard."""
+    monitoreo = pd.read_csv(
+        RUTA_MONITOREO, encoding="utf-8-sig", dtype={"ANP_CODI": str})
+    maestro = pd.read_csv(RUTA_MAESTRO, dtype={"anp_codi": str})
+    return {"monitoreo_dashboard": monitoreo, "maestro_ml": maestro}
+
+
 def main():
     parser = argparse.ArgumentParser(description="Carga de datos a PostgreSQL (Railway).")
     parser.add_argument("--dry-run", action="store_true",
@@ -118,11 +133,14 @@ def main():
     args = parser.parse_args()
 
     tablas = construir_tablas()
+    dash = construir_tablas_dashboard()
 
     print("Tablas preparadas (filas × columnas):")
     for tabla in ORDEN_CARGA:
         df = tablas[tabla]
         print(f"  {tabla:24} {len(df):5} × {len(df.columns)}")
+    for tabla, df in dash.items():
+        print(f"  {tabla:24} {len(df):5} × {len(df.columns)}  (verbatim → dashboard)")
 
     if args.dry_run:
         print("\n[dry-run] Mapeo válido contra el esquema. No se tocó ninguna base.")
@@ -157,6 +175,11 @@ def main():
             tablas[tabla].to_sql(tabla, conn, schema="public",
                                  if_exists="append", index=False)
             print(f"  cargada {tabla}: {len(tablas[tabla])} filas")
+        # Tablas del dashboard: se reemplazan por completo (estructura + datos).
+        for tabla, df in dash.items():
+            df.to_sql(tabla, conn, schema="public",
+                      if_exists="replace", index=False)
+            print(f"  cargada {tabla}: {len(df)} filas (replace)")
     print("\nCarga completada.")
 
 

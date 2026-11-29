@@ -89,5 +89,6 @@ que correspondan a la arquitectura de seguridad.
 - **Notebooks:** preparan los datos y generan las predicciones.
 - **PostgreSQL en Railway:** almacena los datos históricos, features y predicciones.
 - **FastAPI:** expone endpoints para consultar la información.
-- **Dashboard:** actualmente utiliza un CSV local en su versión
-  preliminar; la integración con FastAPI queda como trabajo futuro.
+- **Dashboard:** consume los datos **en vivo** desde FastAPI
+  (endpoints `/api/monitoreo` y `/api/maestro`), con respaldo en
+  CSV local si la API no responde.

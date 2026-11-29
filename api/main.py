@@ -181,3 +181,33 @@ def obtener_alertas_consolidadas(
 
     df = pd.read_sql(text(query), engine, params=params)
     return df.to_dict(orient="records")
+
+
+@app.get("/api/monitoreo", tags=["Datos del Dashboard"])
+def obtener_monitoreo(
+    anp_codi: Optional[str] = Query(None, description="Filtrar por código de ANP (ej. BP01)")
+):
+    """Tabla de monitoreo que consume el dashboard: pérdida observada/prevista,
+    umbral, exceso, riesgo y tipo de alerta por ANP y mes."""
+    query = "SELECT * FROM monitoreo_dashboard"
+    params = {}
+    if anp_codi:
+        query += ' WHERE "ANP_CODI" = :anp_codi'
+        params["anp_codi"] = anp_codi
+    df = pd.read_sql(text(query), engine, params=params)
+    return df.astype(object).where(df.notnull(), None).to_dict(orient="records")
+
+
+@app.get("/api/maestro", tags=["Datos del Dashboard"])
+def obtener_maestro(
+    anp_codi: Optional[str] = Query(None, description="Filtrar por código de ANP (ej. BP01)")
+):
+    """Dataset histórico maestro (2019–2023) que alimenta la sección de
+    indicadores del dashboard: deforestación, actividades ilegales y ambientales."""
+    query = "SELECT * FROM maestro_ml"
+    params = {}
+    if anp_codi:
+        query += " WHERE anp_codi = :anp_codi"
+        params["anp_codi"] = anp_codi
+    df = pd.read_sql(text(query), engine, params=params)
+    return df.astype(object).where(df.notnull(), None).to_dict(orient="records")
