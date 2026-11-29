@@ -101,11 +101,32 @@ def cargar_datos(contenido):
     return df.sort_values(["MES_EVALUADO", "ANP_CODI"])
 
 
+st.sidebar.header("Fuente de datos")
+archivo_subido = st.sidebar.file_uploader(
+    "Subir un CSV de monitoreo",
+    type="csv",
+    help=(
+        "El archivo debe tener el mismo formato que datos_dashboard.csv "
+        "(columnas de ANP, mes, pérdida observada/prevista, umbral, riesgo y "
+        "tipo de alerta). Si no subes nada, se usan los datos de ejemplo de 2023."
+    ),
+)
+
 ruta = Path(__file__).with_name("datos_dashboard.csv")
 try:
-    datos = cargar_datos(ruta.read_bytes())
+    if archivo_subido is not None:
+        datos = cargar_datos(archivo_subido.getvalue())
+        st.sidebar.success(f"Usando archivo subido: {archivo_subido.name}")
+    else:
+        datos = cargar_datos(ruta.read_bytes())
+        st.sidebar.caption("Usando datos de ejemplo (datos_dashboard.csv).")
 except (OSError, ValueError) as error:
-    st.error(f"No se pudo cargar datos_dashboard.csv: {error}")
+    st.error(f"No se pudo cargar el CSV: {error}")
+    if archivo_subido is not None:
+        st.info(
+            "Revisa el formato del archivo subido o retíralo para volver a los "
+            "datos de ejemplo."
+        )
     st.stop()
 
 nombres_anp = (
