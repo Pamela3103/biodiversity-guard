@@ -183,7 +183,10 @@ def leer(ruta):
 API_URL = os.getenv("API_URL", "").rstrip("/")
 
 
-@st.cache_data(ttl=300, show_spinner=False)
+# Sin ttl: la respuesta se cachea hasta el próximo despliegue (que es cuando los
+# datos pueden cambiar), así que entrar al tablero es instantáneo tras la primera
+# carga. El spinner solo aparece en esa primera carga en frío.
+@st.cache_data(show_spinner="Cargando datos en vivo…")
 def _api_csv(endpoint):
     """Trae un endpoint JSON de la API y lo devuelve como bytes CSV, compatibles
     con los parsers D.cargar_*. Lanza excepción si la API no responde."""
