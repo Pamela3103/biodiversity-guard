@@ -129,6 +129,10 @@ st.markdown(
       [data-testid="stTooltipIcon"] svg { stroke: #1E6E4F; }
       [title] { cursor: help; }
 
+      /* Ocultar el ancla (ícono de enlace) que Streamlit añade a los encabezados */
+      h1 a, h2 a, h3 a,
+      [data-testid="stHeaderActionElements"] { display: none !important; }
+
       /* Pulido fino: captions, alertas y expanders */
       [data-testid="stCaptionContainer"] { color: #5B6B63; }
       [data-testid="stExpander"] summary { font-weight: 600; color: #173D32; }
@@ -304,20 +308,20 @@ import html as _html
 
 
 def _sub(texto, tip):
-    """Encabezado de sección con globo explicativo al pasar el cursor."""
+    """Encabezado de sección con globo explicativo al pasar el cursor por la 'i'."""
     t = _html.escape(tip, quote=True)
     st.markdown(
-        f'<h2 class="bg-h" title="{t}">{_html.escape(texto)}'
+        f'<h2 class="bg-h">{_html.escape(texto)}'
         f'<span class="bgtip" data-tip="{t}">i</span></h2>',
         unsafe_allow_html=True,
     )
 
 
 def _tit(texto, tip):
-    """Título de bloque o gráfico con globo explicativo al pasar el cursor."""
+    """Título de bloque o gráfico con globo explicativo al pasar el cursor por la 'i'."""
     t = _html.escape(tip, quote=True)
     st.markdown(
-        f'<div class="bg-tit" title="{t}">{_html.escape(texto)}'
+        f'<div class="bg-tit">{_html.escape(texto)}'
         f'<span class="bgtip" data-tip="{t}">i</span></div>',
         unsafe_allow_html=True,
     )
