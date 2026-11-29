@@ -44,12 +44,19 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-      /* Ocultar menú, botón Deploy y pie "Made with Streamlit" */
+      /* Ocultar SOLO menú, botón Deploy, status y pie — nunca el control del sidebar */
       #MainMenu {visibility: hidden;}
-      [data-testid="stToolbar"] {display: none;}
+      [data-testid="stAppDeployButton"] {display: none;}
+      [data-testid="stStatusWidget"] {display: none;}
       [data-testid="stDecoration"] {display: none;}
       footer {display: none;}
       header[data-testid="stHeader"] {background: transparent;}
+      /* Garantizar que el botón para ABRIR/CERRAR el sidebar siempre esté visible */
+      [data-testid="stSidebarCollapsedControl"],
+      [data-testid="collapsedControl"] {
+        display: flex !important; visibility: visible !important;
+        opacity: 1 !important; z-index: 1000;
+      }
 
       /* Ancho y aire del contenido */
       .block-container {padding-top: 2.2rem; padding-bottom: 3rem; max-width: 1200px;}
@@ -77,6 +84,53 @@ st.markdown(
 
       /* Tablas más limpias */
       [data-testid="stDataFrame"] {border: 1px solid #E2ECE6; border-radius: 10px;}
+
+      /* === Globos de ayuda (hover) en elementos propios === */
+      .bgtip {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 1.05rem; height: 1.05rem; margin-left: 0.45rem; border-radius: 50%;
+        background: #CFE3D8; color: #1E6E4F; font-size: 0.72rem; font-weight: 700;
+        font-style: normal; cursor: help; position: relative; vertical-align: middle;
+        line-height: 1;
+      }
+      .bgtip::after {
+        content: attr(data-tip); position: absolute; left: 50%; top: 150%;
+        transform: translateX(-50%) translateY(-4px); z-index: 9999;
+        min-width: 210px; max-width: 340px; white-space: normal; text-align: left;
+        background: #173D32; color: #FFFFFF; padding: 0.55rem 0.75rem;
+        border-radius: 10px; font-size: 0.78rem; font-weight: 400; line-height: 1.35;
+        box-shadow: 0 6px 20px rgba(23, 61, 50, 0.22);
+        opacity: 0; visibility: hidden; transition: opacity 0.15s, transform 0.15s;
+        pointer-events: none;
+      }
+      .bgtip::before {
+        content: ""; position: absolute; left: 50%; top: 150%;
+        transform: translateX(-50%) translateY(-10px);
+        border: 6px solid transparent; border-bottom-color: #173D32; z-index: 9999;
+        opacity: 0; visibility: hidden; transition: opacity 0.15s;
+      }
+      .bgtip:hover::after {
+        opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0);
+      }
+      .bgtip:hover::before { opacity: 1; visibility: visible; }
+
+      .bg-h { display: flex; align-items: center; }
+      .bg-tit {
+        font-weight: 700; color: #173D32; font-size: 1rem;
+        margin: 0.4rem 0 0.2rem; display: flex; align-items: center;
+      }
+
+      /* Evitar que los contenedores recorten el globo */
+      [data-testid="stVerticalBlock"], [data-testid="column"] { overflow: visible; }
+
+      /* Ícono de ayuda nativo (help=) en verde de marca + cursor de ayuda */
+      [data-testid="stTooltipIcon"] svg { stroke: #1E6E4F; }
+      [title] { cursor: help; }
+
+      /* Pulido fino: captions, alertas y expanders */
+      [data-testid="stCaptionContainer"] { color: #5B6B63; }
+      [data-testid="stExpander"] summary { font-weight: 600; color: #173D32; }
+      [data-testid="stExpander"] summary:hover { color: #1E6E4F; }
     </style>
     """,
     unsafe_allow_html=True,
@@ -181,7 +235,10 @@ SECCIONES = [
     "08 · Ayuda y detalle técnico",
 ]
 st.sidebar.header("Secciones")
-seccion = st.sidebar.radio("Ir a", SECCIONES, label_visibility="collapsed")
+seccion = st.sidebar.radio(
+    "Ir a", SECCIONES, label_visibility="collapsed",
+    help="Navega entre las 8 secciones del tablero. Cada una abre una vista distinta.",
+)
 
 st.markdown(
     """
@@ -196,6 +253,32 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+
+
+# --------------------------------------------------------------------------- #
+# Encabezados con globo de ayuda (hover). _sub = sección, _tit = bloque/gráfico #
+# --------------------------------------------------------------------------- #
+import html as _html
+
+
+def _sub(texto, tip):
+    """Encabezado de sección con globo explicativo al pasar el cursor."""
+    t = _html.escape(tip, quote=True)
+    st.markdown(
+        f'<h2 class="bg-h" title="{t}">{_html.escape(texto)}'
+        f'<span class="bgtip" data-tip="{t}">i</span></h2>',
+        unsafe_allow_html=True,
+    )
+
+
+def _tit(texto, tip):
+    """Título de bloque o gráfico con globo explicativo al pasar el cursor."""
+    t = _html.escape(tip, quote=True)
+    st.markdown(
+        f'<div class="bg-tit" title="{t}">{_html.escape(texto)}'
+        f'<span class="bgtip" data-tip="{t}">i</span></div>',
+        unsafe_allow_html=True,
+    )
 
 
 # --------------------------------------------------------------------------- #
@@ -243,7 +326,10 @@ def historial_anp(codigo):
 # 01 · INICIO                                                                   #
 # --------------------------------------------------------------------------- #
 def vista_inicio():
-    st.subheader("Panorama general")
+    _sub("Panorama general",
+         "Resumen ejecutivo: cuántas ANP se monitorean, deforestación histórica "
+         "acumulada, pérdida prevista para el último mes y cuántas ANP requieren "
+         "atención. Es el punto de entrada del tablero.")
     if maestro is None:
         st.warning("No se encontró el dataset maestro; se muestran solo datos de monitoreo.")
     k = D.kpis_inicio(maestro if maestro is not None else monitoreo, monitoreo)
@@ -252,7 +338,9 @@ def vista_inicio():
     c1.metric("ANP monitoreadas", k["anp_monitoreadas"],
               help=f"De {k['anp_total_maestro']} ANP en el histórico.")
     c2.metric(f"Deforestación histórica {k['anios']}",
-              f"{k['defo_historica_ha']:,.0f} ha")
+              f"{k['defo_historica_ha']:,.0f} ha",
+              help="Hectáreas deforestadas acumuladas en todo el periodo histórico "
+                   "disponible (suma de todas las ANP).")
     c3.metric(f"Pérdida prevista · {D.mes_legible(k['ultimo_mes'])}",
               f"{k['prediccion_proximo_ha']:,.1f} ha",
               help="Suma de la predicción del Frente 1 para el último mes evaluado.")
@@ -261,8 +349,9 @@ def vista_inicio():
 
     izq, der = st.columns([1, 1])
     with izq:
-        st.markdown("**Distribución de niveles de riesgo estimado** "
-                    f"({D.mes_legible(k['ultimo_mes'])})")
+        _tit(f"Distribución de niveles de riesgo estimado ({D.mes_legible(k['ultimo_mes'])})",
+             "Cuántas ANP caen en cada nivel de riesgo (BAJO, MODERADO, ALTO, "
+             "CRÍTICO) según el modelo de clasificación, para el último mes evaluado.")
         dist = k["dist_riesgo"]
         fig = px.bar(
             x=dist.index, y=dist.values,
@@ -273,7 +362,10 @@ def vista_inicio():
         fig.update_layout(showlegend=False, height=340)
         st.plotly_chart(fig, width="stretch")
     with der:
-        st.markdown("**Deforestación mensual total (histórico)**")
+        _tit("Deforestación mensual total (histórico)",
+             "Evolución mes a mes de las hectáreas deforestadas sumando todas las "
+             "ANP, en todo el periodo histórico. Útil para ver tendencia y "
+             "estacionalidad.")
         if maestro is not None:
             serie = D.serie_mensual(maestro, "AREA_DEFO_TOTAL")
             fig = px.area(serie, x="FECHA", y="AREA_DEFO_TOTAL",
@@ -294,7 +386,10 @@ def vista_inicio():
 # 02 · MAPA Y MONITOREO                                                         #
 # --------------------------------------------------------------------------- #
 def vista_mapa():
-    st.subheader("Mapa de las ANP por nivel de riesgo")
+    _sub("Mapa de las ANP por nivel de riesgo",
+         "Mapa del Perú con cada Área Natural Protegida ubicada en su centroide. "
+         "El color indica el riesgo del último mes y el tamaño, la deforestación "
+         "reciente. Pasa el cursor sobre cada punto para ver sus datos.")
     if coords is None:
         st.warning("No se encontró coordenadas_anp.csv.")
         return
@@ -354,7 +449,12 @@ def vista_mapa():
         nombres_anp.index.tolist(),
         format_func=lambda c: f"{nombres_anp[c]} ({c})",
         key="anp_mapa",
+        help="Elige una ANP para ver abajo su serie mensual de pérdida observada, "
+             "prevista y el umbral de alerta.",
     )
+    _tit("Historial de la ANP seleccionada",
+         "Compara la pérdida real (observada), la prevista por el modelo y el "
+         "umbral de alerta mes a mes. Los diamantes marcan los meses con alerta.")
     st.plotly_chart(historial_anp(codigo), width="stretch")
 
 
@@ -363,18 +463,28 @@ def vista_mapa():
 # --------------------------------------------------------------------------- #
 def vista_que_hacer():
     ultimo_mes = monitoreo["MES_EVALUADO"].max()
-    st.subheader(f"Prioridades de atención · {D.mes_legible(ultimo_mes)}")
+    _sub(f"Prioridades de atención · {D.mes_legible(ultimo_mes)}",
+         "Qué ANP atender primero este mes: riesgo crítico, doble señal y el "
+         "ranking de pérdida prevista, con orientaciones concretas de acción.")
     ultimo = monitoreo.loc[monitoreo["MES_EVALUADO"].eq(ultimo_mes)].copy()
 
     criticas = ultimo.loc[ultimo["RIESGO_ESTIMADO"].eq("CRÍTICO")]
     ambas = ultimo.loc[ultimo["TIPO_ALERTA"].eq(D.AMBAS)]
 
     c1, c2, c3 = st.columns(3)
-    c1.metric("ANP en riesgo CRÍTICO", len(criticas))
-    c2.metric("Con ambas señales", len(ambas))
-    c3.metric("Pérdida prevista total", f"{ultimo['PREDICCION_HA'].sum():,.1f} ha")
+    c1.metric("ANP en riesgo CRÍTICO", len(criticas),
+              help="ANP que el modelo de clasificación marcó como riesgo CRÍTICO "
+                   "en el último mes evaluado.")
+    c2.metric("Con ambas señales", len(ambas),
+              help="ANP que tienen a la vez riesgo CRÍTICO y pérdida prevista por "
+                   "encima de su umbral: máxima prioridad.")
+    c3.metric("Pérdida prevista total", f"{ultimo['PREDICCION_HA'].sum():,.1f} ha",
+              help="Suma de las hectáreas que el modelo de regresión prevé perder "
+                   "este mes en todas las ANP monitoreadas.")
 
-    st.markdown("#### Orientaciones de seguimiento")
+    _tit("Orientaciones de seguimiento",
+         "Lista priorizada de ANP con alerta y una recomendación de acción por "
+         "cada una (patrullaje, vigilancia preventiva o revisión de causas).")
     orientadas = ultimo.sort_values(
         ["PRIORIDAD", "EXCESO_HA"], ascending=[True, False]
     )
@@ -398,7 +508,10 @@ def vista_que_hacer():
                 caja = st.info
             caja(f"**{fila.ANP} ({fila.ANP_CODI})** · {msg}")
 
-    st.markdown("#### Ranking de pérdida prevista")
+    _tit("Ranking de pérdida prevista",
+         "ANP ordenadas por hectáreas que se prevé perder este mes. La marca "
+         "naranja es el umbral de alerta de cada ANP; si la barra lo supera, hay "
+         "alerta de pérdida.")
     ranking = ultimo.sort_values(["PREDICCION_HA", "ANP_CODI"],
                                  ascending=[False, True])
     nombres = ranking["ANP"] + " (" + ranking["ANP_CODI"] + ")"
@@ -432,7 +545,10 @@ def vista_que_hacer():
 # 04 · INDICADORES                                                             #
 # --------------------------------------------------------------------------- #
 def vista_indicadores():
-    st.subheader("Indicadores históricos (2019–2023)")
+    _sub("Indicadores históricos (2019–2023)",
+         "Exploración del histórico: evolución de la deforestación, actividades "
+         "ilegales, variables ambientales y comparación entre ANP. Usa el filtro "
+         "para acotar a una o varias ANP.")
     if maestro is None:
         st.warning("El dataset maestro no está disponible; esta sección lo requiere.")
         return
@@ -441,6 +557,8 @@ def vista_indicadores():
         "Filtrar por ANP (vacío = todas)",
         options=sorted(maestro["ANP_CODI"].unique()),
         format_func=lambda c: f"{maestro.loc[maestro['ANP_CODI'].eq(c), 'ANP'].iloc[0]} ({c})",
+        help="Elige una o varias ANP para filtrar todos los gráficos de esta "
+             "sección. Si lo dejas vacío, se muestran todas juntas.",
     )
     datos = maestro if not codigos else maestro.loc[maestro["ANP_CODI"].isin(codigos)]
 
@@ -450,6 +568,10 @@ def vista_indicadores():
     ])
 
     with t1:
+        _tit("Deforestación y número de eventos por mes",
+             "Línea verde = hectáreas deforestadas por mes. Barras = número de "
+             "eventos detectados (eje derecho). Ayuda a ver si pocos eventos "
+             "grandes o muchos pequeños explican la pérdida.")
         serie = datos.groupby("FECHA")[["AREA_DEFO_TOTAL", "NUM_EVENTOS"]].sum().reset_index()
         fig = go.Figure()
         fig.add_trace(go.Scatter(x=serie["FECHA"], y=serie["AREA_DEFO_TOTAL"],
@@ -467,6 +589,9 @@ def vista_indicadores():
         st.plotly_chart(fig, width="stretch")
 
     with t2:
+        _tit("Actividades ilegales por tipo",
+             "Área apilada de hectáreas afectadas por cada actividad ilegal "
+             "(agricultura, minería, tala, etc.) a lo largo del tiempo.")
         cols = list(D.ACTIVIDADES)
         serie = datos.groupby("FECHA")[cols].sum().reset_index()
         largo = serie.melt("FECHA", var_name="Actividad", value_name="Hectáreas")
@@ -483,7 +608,10 @@ def vista_indicadores():
         amb = list(D.AMBIENTALES)
         serie = datos.groupby("FECHA")[amb].mean().reset_index()
         variable = st.selectbox("Variable ambiental", amb,
-                                format_func=lambda c: D.AMBIENTALES[c])
+                                format_func=lambda c: D.AMBIENTALES[c],
+                                help="Elige una variable del entorno (p. ej. "
+                                     "precipitación o temperatura) para ver su "
+                                     "promedio mensual en el periodo filtrado.")
         fig = px.line(serie, x="FECHA", y=variable,
                       labels={"FECHA": "Mes", variable: D.AMBIENTALES[variable]})
         fig.update_traces(line_color="#246B98", line_width=2.5)
@@ -496,6 +624,8 @@ def vista_indicadores():
             format_func={"AREA_DEFO_TOTAL": "Deforestación total (ha)",
                          "ILEGAL_HA": "Actividad ilegal total (ha)",
                          "NUM_EVENTOS": "Eventos totales"}.get,
+            help="Elige el indicador con el que se ordena y compara a todas las "
+                 "ANP (ranking horizontal).",
         )
         comp = (datos.groupby(["ANP_CODI", "ANP"])[variable].sum()
                 .reset_index().sort_values(variable, ascending=True))
@@ -510,33 +640,57 @@ def vista_indicadores():
 # 05 · CONFIANZA DEL MODELO                                                    #
 # --------------------------------------------------------------------------- #
 def vista_confianza():
-    st.subheader("Confianza y desempeño de los modelos")
+    _sub("Confianza y desempeño de los modelos",
+         "Qué tan fiables son las predicciones. Muestra las métricas de los dos "
+         "modelos y la matriz de confusión, evaluadas sobre 2023 (año que el "
+         "modelo no vio al entrenar).")
     st.caption("Resultados sobre el conjunto de prueba de 2023 (año no visto en "
                "el entrenamiento).")
 
-    st.markdown("#### Frente 1 · Regresión (Random Forest) — pérdida de bosque")
+    _tit("Frente 1 · Regresión (Random Forest) — pérdida de bosque",
+         "Modelo que estima cuántas hectáreas se perderán. Se evalúa con el error "
+         "de predicción (MAE, RMSE) y el R² (qué tanto explica la variabilidad).")
     mae_vivo = mean_absolute_error(
         monitoreo["PERDIDA_OBSERVADA_HA"], monitoreo["PREDICCION_HA"])
     f1m = (metricas or {}).get("F1_regresion", {})
     c1, c2, c3 = st.columns(3)
-    c1.metric("MAE", f"{f1m.get('MAE', mae_vivo):.2f} ha")
-    c2.metric("RMSE", f"{f1m.get('RMSE', float('nan')):.2f} ha")
-    c3.metric("R²", f"{f1m.get('R2', float('nan')):.2f}")
+    c1.metric("MAE", f"{f1m.get('MAE', mae_vivo):.2f} ha",
+              help="Error Absoluto Medio: en promedio, la predicción se desvía "
+                   "esta cantidad de hectáreas respecto a lo observado. Menor = mejor.")
+    c2.metric("RMSE", f"{f1m.get('RMSE', float('nan')):.2f} ha",
+              help="Raíz del Error Cuadrático Medio: similar al MAE pero penaliza "
+                   "más los errores grandes. Menor = mejor.")
+    c3.metric("R²", f"{f1m.get('R2', float('nan')):.2f}",
+              help="Proporción de la variabilidad que el modelo logra explicar "
+                   "(0 a 1). Más cerca de 1 = mejor ajuste.")
 
-    st.markdown("#### Frente 2 · Clasificación (CatBoost) — nivel de riesgo")
+    _tit("Frente 2 · Clasificación (CatBoost) — nivel de riesgo",
+         "Modelo que clasifica el riesgo en BAJO/MODERADO/ALTO/CRÍTICO. Se evalúa "
+         "con accuracy, exactitud balanceada, F1 macro y el recall de CRÍTICO.")
     real = monitoreo["NIVEL_RIESGO"]
     estimado = monitoreo["RIESGO_ESTIMADO"]
     recall_critico = recall_score(real.eq("CRÍTICO"), estimado.eq("CRÍTICO"),
                                   zero_division=0)
     f2m = (metricas or {}).get("F2_clasificacion", {})
     c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Accuracy", f"{f2m.get('Accuracy', float('nan')):.1%}")
+    c1.metric("Accuracy", f"{f2m.get('Accuracy', float('nan')):.1%}",
+              help="Porcentaje de clasificaciones correctas sobre el total. Puede "
+                   "engañar cuando las clases están desbalanceadas.")
     c2.metric("Exactitud balanceada",
-              f"{f2m.get('Balanced_Accuracy', balanced_accuracy_score(real, estimado)):.1%}")
+              f"{f2m.get('Balanced_Accuracy', balanced_accuracy_score(real, estimado)):.1%}",
+              help="Promedio del acierto en cada clase por separado. Más justa que "
+                   "el accuracy cuando hay clases raras (como CRÍTICO).")
     c3.metric("F1 macro",
-              f"{f2m.get('F1_Macro', f1_score(real, estimado, average='macro')):.1%}")
-    c4.metric("Recall de CRÍTICO", f"{recall_critico:.1%}")
+              f"{f2m.get('F1_Macro', f1_score(real, estimado, average='macro')):.1%}",
+              help="Equilibrio entre precisión y recall promediado por clase. "
+                   "Resume qué tan bien acierta en todas las clases por igual.")
+    c4.metric("Recall de CRÍTICO", f"{recall_critico:.1%}",
+              help="De todos los casos que de verdad eran CRÍTICO, qué porcentaje "
+                   "detectó el modelo. Clave para no dejar pasar lo más grave.")
 
+    _tit("Matriz de confusión (riesgo real vs. estimado)",
+         "Cada celda cuenta los casos: filas = riesgo real, columnas = riesgo "
+         "estimado. La diagonal son los aciertos; fuera de ella, las confusiones.")
     matriz = confusion_matrix(real, estimado, labels=D.ORDEN_RIESGO)
     fig = go.Figure(go.Heatmap(
         z=matriz, x=D.ORDEN_RIESGO, y=D.ORDEN_RIESGO, colorscale="Blues",
@@ -584,7 +738,10 @@ def vista_confianza():
 # 06 · DATOS Y CARGA                                                           #
 # --------------------------------------------------------------------------- #
 def vista_datos():
-    st.subheader("Datos y carga")
+    _sub("Datos y carga",
+         "De dónde vienen los datos que estás viendo y cómo subir tu propio CSV "
+         "de monitoreo. Muestra la fuente activa, las validaciones y una vista "
+         "previa.")
     st.markdown(
         "Sube un CSV de monitoreo desde la **barra lateral**. El archivo se "
         "valida automáticamente antes de usarse."
@@ -593,7 +750,9 @@ def vista_datos():
     st.info(f"Fuente activa: **{fuente}** · {len(monitoreo)} registros · "
             f"{monitoreo['ANP_CODI'].nunique()} ANP.")
 
-    st.markdown("#### Validaciones que aplica el sistema")
+    _tit("Validaciones que aplica el sistema",
+         "Chequeos automáticos que corre el dashboard sobre cualquier CSV antes "
+         "de usarlo, para evitar datos mal formados.")
     st.markdown(
         "- Columnas obligatorias presentes.\n"
         "- Fechas y valores numéricos con formato correcto.\n"
@@ -601,7 +760,9 @@ def vista_datos():
         "- Niveles de riesgo y tipos de alerta dentro del catálogo."
     )
 
-    st.markdown("#### Vista previa")
+    _tit("Vista previa",
+         "Primeras 20 filas de la fuente activa, para confirmar que los datos se "
+         "cargaron como esperabas.")
     st.dataframe(monitoreo.head(20), hide_index=True, width="stretch")
 
     # Historial de cargas dentro de la sesión actual.
@@ -612,7 +773,9 @@ def vista_datos():
         if registro not in st.session_state["historial_cargas"]:
             st.session_state["historial_cargas"].append(registro)
 
-    st.markdown("#### Historial de cargas (sesión actual)")
+    _tit("Historial de cargas (sesión actual)",
+         "Archivos que subiste durante esta visita. Se borra al cerrar; el "
+         "guardado permanente requiere la base de datos.")
     if st.session_state["historial_cargas"]:
         hist = pd.DataFrame(st.session_state["historial_cargas"],
                             columns=["Archivo", "Registros"])
@@ -630,12 +793,18 @@ def vista_datos():
 # 07 · REPORTES                                                               #
 # --------------------------------------------------------------------------- #
 def vista_reportes():
-    st.subheader("Reportes y exportación")
+    _sub("Reportes y exportación",
+         "Descarga la información en CSV: el detalle mensual de una ANP, un "
+         "resumen de todas, o las predicciones completas de los modelos.")
 
-    st.markdown("#### Informe por ANP")
+    _tit("Informe por ANP",
+         "Tabla mes a mes de la ANP elegida (pérdida observada/prevista, umbral, "
+         "riesgo y alerta) con botón para descargarla en CSV.")
     codigo = st.selectbox("ANP", nombres_anp.index.tolist(),
                           format_func=lambda c: f"{nombres_anp[c]} ({c})",
-                          key="anp_reporte")
+                          key="anp_reporte",
+                          help="Elige la ANP cuyo informe mensual quieres ver y "
+                               "descargar.")
     detalle = monitoreo.loc[monitoreo["ANP_CODI"].eq(codigo)].copy()
     detalle_fmt = detalle[[
         "MES_EVALUADO", "PERDIDA_OBSERVADA_HA", "PREDICCION_HA",
@@ -648,9 +817,13 @@ def vista_reportes():
         f"Descargar informe de {nombres_anp[codigo]} ({codigo})",
         data=detalle_fmt.round(4).to_csv(index=False).encode("utf-8-sig"),
         file_name=f"informe_{codigo}.csv", mime="text/csv",
+        help="Descarga la tabla de arriba como CSV (separador estándar, codificación "
+             "UTF-8 compatible con Excel).",
     )
 
-    st.markdown("#### Resumen general")
+    _tit("Resumen general",
+         "Una fila por ANP con totales: meses cubiertos, pérdida prevista "
+         "acumulada, meses con alerta y meses en riesgo crítico.")
     resumen = (monitoreo.groupby(["ANP_CODI", "ANP"])
                .agg(meses=("MES_EVALUADO", "nunique"),
                     perdida_prevista_total=("PREDICCION_HA", "sum"),
@@ -664,21 +837,28 @@ def vista_reportes():
         "Descargar resumen general (CSV)",
         data=resumen.round(4).to_csv(index=False).encode("utf-8-sig"),
         file_name="resumen_general.csv", mime="text/csv",
+        help="Descarga el cuadro resumen de todas las ANP como CSV.",
     )
 
-    st.markdown("#### Exportar predicciones de los modelos finales")
+    _tit("Exportar predicciones de los modelos finales",
+         "Archivos crudos con todas las predicciones de cada modelo, tal como "
+         "salieron del entrenamiento, para análisis externo.")
     c1, c2 = st.columns(2)
     try:
         with c1:
             st.download_button(
                 "Predicciones Frente 1 (Random Forest)",
                 data=RUTA_PRED_F1.read_bytes(),
-                file_name="predicciones_frente1.csv", mime="text/csv")
+                file_name="predicciones_frente1.csv", mime="text/csv",
+                help="Hectáreas de pérdida previstas por el modelo de regresión, "
+                     "por ANP y mes.")
         with c2:
             st.download_button(
                 "Predicciones Frente 2 (CatBoost)",
                 data=RUTA_PRED_F2.read_bytes(),
-                file_name="predicciones_frente2.csv", mime="text/csv")
+                file_name="predicciones_frente2.csv", mime="text/csv",
+                help="Nivel de riesgo estimado por el modelo de clasificación, "
+                     "por ANP y mes.")
     except OSError:
         st.caption("Archivos de predicciones no disponibles en esta ruta.")
 
@@ -687,7 +867,9 @@ def vista_reportes():
 # 08 · AYUDA Y DETALLE TÉCNICO                                                 #
 # --------------------------------------------------------------------------- #
 def vista_ayuda():
-    st.subheader("Ayuda y detalle técnico")
+    _sub("Ayuda y detalle técnico",
+         "Guía de uso, glosario de términos, arquitectura del proyecto y las "
+         "versiones de los modelos. Abre cada panel para leer el detalle.")
 
     with st.expander("Guía de uso", expanded=True):
         st.markdown(
