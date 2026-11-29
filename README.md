@@ -25,7 +25,7 @@ biodiversity-guard/
 │   ├── baseline/         # Modelos baseline (Hito 2: lineal y logística)
 │   └── final/            # Modelos finales (RF y CatBoost) + preprocesadores + métricas
 ├── notebooks/            # EDA, preparación, experimentación, entrenamiento e integración
-└── src/                  # Script reproducible de entrenamiento de los modelos finales
+└── src/                  # Scripts reproducibles: entrenamiento final y datos del dashboard
 ```
 
 ## Orden de trabajo de los notebooks
@@ -51,12 +51,26 @@ Los archivos CSV de `data/` deben estar disponibles en el directorio de
 trabajo al ejecutar los notebooks; revisa las rutas de carga si trabajas
 fuera de Google Colab.
 
-## Dashboard preliminar
+## Dashboard
 
-El dashboard actual utiliza `dashboard/datos_dashboard.csv` y los modelos
-baseline para mostrar alertas, detalle por ANP y métricas de evaluación.
-**Todavía no consume la API FastAPI**; la integración queda como trabajo
-posterior.
+El dashboard (Streamlit + Plotly) está organizado en **ocho secciones**:
+Inicio, Mapa y monitoreo, ¿Qué hacer?, Indicadores, Confianza del modelo,
+Datos y carga, Reportes, y Ayuda y detalle técnico.
+
+Fuentes de datos (todas reales):
+
+- `dashboard/datos_dashboard.csv`: monitoreo 2023 con las predicciones de los
+  **modelos finales** (Random Forest y CatBoost) y las alertas. Se regenera con
+  `python src/generar_datos_dashboard.py`.
+- `data/raw/Master_Dataset_ANP_Final_ML.csv`: histórico 2019–2023 para los
+  indicadores (deforestación, actividades ilegales, variables ambientales).
+- `dashboard/coordenadas_anp.csv`: coordenadas de las ANP para el mapa, con su
+  fuente y nivel de confianza.
+- `models/final/metricas_finales.json`: métricas mostradas en «Confianza».
+
+Permite **subir un CSV de monitoreo** desde la barra lateral (se valida antes
+de usarse). **Todavía no consume la API FastAPI** ni guarda de forma
+persistente; esa integración queda como trabajo posterior.
 
 Para ejecutarlo:
 
