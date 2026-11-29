@@ -460,6 +460,22 @@ def historial_anp(codigo):
 # --------------------------------------------------------------------------- #
 # 01 · INICIO                                                                   #
 # --------------------------------------------------------------------------- #
+def _fig_limpia(fig, height=340):
+    """Estilo consistente y sobrio para todos los gráficos (menos 'notebook')."""
+    fig.update_layout(
+        height=height,
+        template="plotly_white",
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(family="sans-serif", color="#1C2B24", size=13),
+        margin=dict(t=20, r=16, b=40, l=8),
+    )
+    fig.update_xaxes(showgrid=False, zeroline=False,
+                     linecolor="#D8E2DC", ticks="outside", tickcolor="#D8E2DC")
+    fig.update_yaxes(showgrid=True, gridcolor="rgba(28,43,36,0.08)", zeroline=False)
+    return fig
+
+
 def vista_inicio():
     _sub("Panorama general",
          "Resumen ejecutivo: cuántas ANP se monitorean, deforestación histórica "
@@ -468,6 +484,13 @@ def vista_inicio():
     if maestro is None:
         st.warning("No se encontró el dataset maestro; se muestran solo datos de monitoreo.")
     k = D.kpis_inicio(maestro if maestro is not None else monitoreo, monitoreo)
+    mes_txt = D.mes_legible(k["ultimo_mes"])
+
+    st.caption(
+        f"Las cifras del “último mes” corresponden al mes más reciente de los "
+        f"datos cargados (ahora **{mes_txt}**); se actualizan solas cuando se "
+        f"ingresan datos de un mes posterior."
+    )
 
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("ANP monitoreadas", k["anp_monitoreadas"],
@@ -476,25 +499,36 @@ def vista_inicio():
               f"{k['defo_historica_ha']:,.0f} ha",
               help="Hectáreas deforestadas acumuladas en todo el periodo histórico "
                    "disponible (suma de todas las ANP).")
-    c3.metric(f"Pérdida prevista · {D.mes_legible(k['ultimo_mes'])}",
+    c3.metric("Pérdida prevista · último mes",
               f"{k['prediccion_proximo_ha']:,.1f} ha",
-              help="Suma de la predicción del Frente 1 para el último mes evaluado.")
+              help=f"Suma de la predicción del Frente 1 para el último mes "
+                   f"disponible ({mes_txt}).")
     c4.metric("ANP que requieren atención", k["con_alerta"],
               help="ANP con alguna alerta en el último mes evaluado.")
 
     izq, der = st.columns([1, 1])
     with izq:
-        _tit(f"Distribución de niveles de riesgo estimado ({D.mes_legible(k['ultimo_mes'])})",
+        _tit("Distribución de niveles de riesgo estimado (último mes)",
              "Cuántas ANP caen en cada nivel de riesgo (BAJO, MODERADO, ALTO, "
              "CRÍTICO) según el modelo de clasificación, para el último mes evaluado.")
-        dist = k["dist_riesgo"]
-        fig = px.bar(
-            x=dist.index, y=dist.values,
-            color=dist.index, color_discrete_map=D.COLOR_RIESGO,
-            category_orders={"x": D.ORDEN_RIESGO},
-            labels={"x": "Nivel de riesgo", "y": "ANP"},
+        dist = k["dist_riesgo"].reindex(D.ORDEN_RIESGO, fill_value=0)
+        fig = go.Figure(go.Pie(
+            labels=list(dist.index), values=list(dist.values), hole=0.58,
+            sort=False, direction="clockwise",
+            marker=dict(colors=[D.COLOR_RIESGO[n] for n in dist.index],
+                        line=dict(color="#FFFFFF", width=2)),
+            texttemplate="%{value}", textfont=dict(size=15, color="#FFFFFF"),
+            hovertemplate="<b>%{label}</b><br>%{value} ANP "
+                          "(%{percent})<extra></extra>",
+        ))
+        fig.add_annotation(text=f"<b>{int(dist.sum())}</b><br>ANP",
+                           showarrow=False, font=dict(size=18, color="#1C2B24"))
+        fig.update_layout(
+            height=340, template="plotly_white",
+            paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+            margin=dict(t=10, r=10, b=10, l=10),
+            legend=dict(orientation="h", y=-0.08, x=0.5, xanchor="center"),
         )
-        fig.update_layout(showlegend=False, height=340)
         st.plotly_chart(fig, width="stretch")
     with der:
         _tit("Deforestación mensual total (histórico)",
@@ -505,11 +539,48 @@ def vista_inicio():
             serie = D.serie_mensual(maestro, "AREA_DEFO_TOTAL")
             fig = px.area(serie, x="FECHA", y="AREA_DEFO_TOTAL",
                           labels={"AREA_DEFO_TOTAL": "Hectáreas", "FECHA": "Mes"})
-            fig.update_traces(line_color="#2D6846", fillcolor="rgba(45,104,70,0.25)")
-            fig.update_layout(height=340)
+            fig.update_traces(line_color="#2D6846", line_width=2,
+                              fillcolor="rgba(45,104,70,0.18)",
+                              hovertemplate="%{x|%b %Y}<br>%{y:.0f} ha<extra></extra>")
+            _fig_limpia(fig)
             st.plotly_chart(fig, width="stretch")
         else:
             st.info("Dataset maestro no disponible.")
+
+    # --- Alertas generadas (debajo de los gráficos) -------------------------
+    _tit("Alertas generadas · último mes",
+         "Qué atender primero. A la izquierda, las ANP cuya pérdida prevista "
+         "supera su umbral (Frente 1). A la derecha, las ANP con riesgo crítico o "
+         "alto (Frente 2). El plan de acción detallado está en «¿Qué hacer?».")
+    ultimo = monitoreo.loc[monitoreo["MES_EVALUADO"].eq(k["ultimo_mes"])].copy()
+    _supera = ultimo["PREDICCION_HA"] > ultimo["UMBRAL_ALERTA_HA"]
+    sobre_umbral = (ultimo.loc[_supera]
+                    .sort_values("EXCESO_HA", ascending=False))
+    riesgo_ca = (ultimo.loc[ultimo["RIESGO_ESTIMADO"].isin(["CRÍTICO", "ALTO"])]
+                 .assign(_o=lambda d: d["RIESGO_ESTIMADO"].map(
+                     {"CRÍTICO": 0, "ALTO": 1}))
+                 .sort_values(["_o", "PREDICCION_HA"], ascending=[True, False]))
+
+    col_a, col_b = st.columns(2)
+    with col_a:
+        st.markdown(f"**Pérdida prevista sobre el umbral · {len(sobre_umbral)} ANP**")
+        if sobre_umbral.empty:
+            st.success("Ninguna ANP supera su umbral este mes.")
+        else:
+            t = sobre_umbral[["ANP", "ANP_CODI", "PREDICCION_HA",
+                              "UMBRAL_ALERTA_HA", "EXCESO_HA"]].copy()
+            t.columns = ["ANP", "Código", "Prevista (ha)", "Umbral (ha)", "Exceso (ha)"]
+            st.dataframe(t.round(1), hide_index=True, width="stretch")
+    with col_b:
+        n_crit = int(riesgo_ca["RIESGO_ESTIMADO"].eq("CRÍTICO").sum())
+        n_alto = int(riesgo_ca["RIESGO_ESTIMADO"].eq("ALTO").sum())
+        st.markdown(f"**Riesgo crítico o alto · {n_crit} crítico(s), {n_alto} alto(s)**")
+        if riesgo_ca.empty:
+            st.success("Ninguna ANP en riesgo crítico o alto este mes.")
+        else:
+            t = riesgo_ca[["ANP", "ANP_CODI", "RIESGO_ESTIMADO", "PREDICCION_HA"]].copy()
+            t.columns = ["ANP", "Código", "Riesgo", "Prevista (ha)"]
+            st.dataframe(t.round(1), hide_index=True, width="stretch")
 
     st.caption(
         "El riesgo se estima con el modelo de clasificación (Frente 2, CatBoost) "
@@ -549,11 +620,11 @@ def vista_mapa():
     else:
         mapa["defo"] = 0.0
     mapa["Riesgo estimado"] = (
-        mapa["anp_codi"].map(riesgo_est).fillna("Sin monitoreo 2023")
+        mapa["anp_codi"].map(riesgo_est).fillna("Sin monitoreo")
     )
 
-    orden = D.ORDEN_RIESGO + ["Sin monitoreo 2023"]
-    colores = {**D.COLOR_RIESGO, "Sin monitoreo 2023": "#B9C2BC"}
+    orden = D.ORDEN_RIESGO + ["Sin monitoreo"]
+    colores = {**D.COLOR_RIESGO, "Sin monitoreo": "#B9C2BC"}
     fig = px.scatter_geo(
         mapa, lat="lat", lon="lon", color="Riesgo estimado",
         color_discrete_map=colores, category_orders={"Riesgo estimado": orden},
@@ -574,7 +645,7 @@ def vista_mapa():
     st.caption(
         "Color = nivel de riesgo estimado en el último mes evaluado "
         f"({D.mes_legible(ultimo_mes)}); tamaño = deforestación del último mes "
-        "histórico. Las ANP sin monitoreo 2023 se muestran en gris. "
+        "histórico. Las ANP sin datos de monitoreo se muestran en gris. "
         "Coordenadas aproximadas al centroide (ver columna fuente/confianza)."
     )
 
@@ -598,9 +669,11 @@ def vista_mapa():
 # --------------------------------------------------------------------------- #
 def vista_que_hacer():
     ultimo_mes = monitoreo["MES_EVALUADO"].max()
-    _sub(f"Prioridades de atención · {D.mes_legible(ultimo_mes)}",
-         "Qué ANP atender primero este mes: riesgo crítico, doble señal y el "
-         "ranking de pérdida prevista, con orientaciones concretas de acción.")
+    _sub("Prioridades de atención · último mes disponible",
+         "Qué ANP atender primero y qué acción tomar según la alerta: riesgo "
+         "crítico, doble señal y el ranking de pérdida prevista. Se actualiza con "
+         "el último mes de datos cargado.")
+    st.caption(f"Último mes disponible: **{D.mes_legible(ultimo_mes)}**.")
     ultimo = monitoreo.loc[monitoreo["MES_EVALUADO"].eq(ultimo_mes)].copy()
 
     criticas = ultimo.loc[ultimo["RIESGO_ESTIMADO"].eq("CRÍTICO")]
@@ -616,6 +689,51 @@ def vista_que_hacer():
     c3.metric("Pérdida prevista total", f"{ultimo['PREDICCION_HA'].sum():,.1f} ha",
               help="Suma de las hectáreas que el modelo de regresión prevé perder "
                    "este mes en todas las ANP monitoreadas.")
+
+    # --- Qué acción tomar según el nivel de la alerta -----------------------
+    _tit("Acciones según el nivel de alerta",
+         "Guía de decisión: qué hacer ante cada tipo de alerta, con qué urgencia "
+         "y quién la ejecuta. 'ANP ahora' es cuántas ANP caen en ese nivel este mes.")
+    n_ambas = len(ambas)
+    n_crit_solo = int(ultimo["TIPO_ALERTA"].eq(D.CRITICO).sum())
+    n_perdida = int(ultimo["TIPO_ALERTA"].eq(D.PERDIDA).sum())
+    n_alto = int(ultimo.loc[~ultimo["TIPO_ALERTA"].isin(D.TIPOS_ALERTA),
+                            "RIESGO_ESTIMADO"].eq("ALTO").sum())
+    n_sin = int(ultimo["TIPO_ALERTA"].eq(D.SIN_ALERTA).sum()) - n_alto
+    acciones = pd.DataFrame([
+        {"Nivel": "Máxima prioridad",
+         "Cuándo aplica": "Riesgo CRÍTICO y pérdida prevista sobre el umbral (ambas señales)",
+         "Qué hacer": "Coordinar patrullaje y verificación en campo de inmediato",
+         "Quién": "Jefatura del ANP + guardaparques (SERNANP)",
+         "ANP ahora": n_ambas},
+        {"Nivel": "Alta",
+         "Cuándo aplica": "Riesgo CRÍTICO estimado (aunque no supere el umbral)",
+         "Qué hacer": "Reforzar vigilancia preventiva y monitoreo satelital",
+         "Quién": "Guardaparques del ANP",
+         "ANP ahora": n_crit_solo},
+        {"Nivel": "Media",
+         "Cuándo aplica": "Pérdida prevista por encima del umbral histórico",
+         "Qué hacer": "Revisar causas probables y anticipar control",
+         "Quién": "Equipo técnico de monitoreo",
+         "ANP ahora": n_perdida},
+        {"Nivel": "Seguimiento",
+         "Cuándo aplica": "Riesgo ALTO sin superar el umbral",
+         "Qué hacer": "Mantener observación en la rutina semanal",
+         "Quién": "Equipo técnico de monitoreo",
+         "ANP ahora": n_alto},
+        {"Nivel": "Sin alerta",
+         "Cuándo aplica": "Sin riesgo crítico/alto ni exceso sobre el umbral",
+         "Qué hacer": "Sin acción especial; continuar el monitoreo regular",
+         "Quién": "—",
+         "ANP ahora": max(n_sin, 0)},
+    ])
+    st.dataframe(acciones, hide_index=True, width="stretch")
+    st.caption(
+        "Límite del dato: la predicción es mensual y por ANP; orienta la "
+        "prioridad, pero no indica el día ni el punto exacto dentro del área. "
+        "Las acciones son recomendaciones de apoyo a la decisión, no sustituyen "
+        "el criterio del personal de campo."
+    )
 
     _tit("Orientaciones de seguimiento",
          "Lista priorizada de ANP con alerta y una recomendación de acción por "
@@ -650,11 +768,15 @@ def vista_que_hacer():
     ranking = ultimo.sort_values(["PREDICCION_HA", "ANP_CODI"],
                                  ascending=[False, True])
     nombres = ranking["ANP"] + " (" + ranking["ANP_CODI"] + ")"
+    # Color por nivel de alerta para leer de un vistazo qué barra es urgente.
+    color_barra = {D.AMBAS: "#9B263B", D.CRITICO: "#BE590F",
+                   D.PERDIDA: "#246B98", D.SIN_ALERTA: "#6B8F7D"}
+    colores = [color_barra.get(t, "#6B8F7D") for t in ranking["TIPO_ALERTA"]]
     fig = go.Figure()
     fig.add_trace(go.Bar(
         x=ranking["PREDICCION_HA"], y=nombres, orientation="h",
-        marker_color="#2D6846", texttemplate="%{x:.1f} ha",
-        textposition="outside", cliponaxis=False,
+        name="Pérdida prevista", marker_color=colores,
+        texttemplate="%{x:.1f} ha", textposition="outside", cliponaxis=False,
         customdata=ranking[["UMBRAL_ALERTA_HA", "EXCESO_HA"]].to_numpy(),
         hovertemplate="<b>%{y}</b><br>Pérdida prevista: %{x:.2f} ha<br>"
                       "Umbral: %{customdata[0]:.2f} ha<br>"
@@ -662,18 +784,24 @@ def vista_que_hacer():
     ))
     fig.add_trace(go.Scatter(
         x=ranking["UMBRAL_ALERTA_HA"], y=nombres, mode="markers",
-        name="Umbral histórico",
-        marker=dict(symbol="line-ns", size=16, line=dict(color="#B65C22", width=2)),
+        name="Umbral de alerta",
+        marker=dict(symbol="line-ns", size=16, line=dict(color="#1C2B24", width=2)),
         hovertemplate="%{y}<br>Umbral: %{x:.2f} ha<extra></extra>",
     ))
     maximo = ranking[["PREDICCION_HA", "UMBRAL_ALERTA_HA"]].max().max()
-    fig.update_xaxes(title="Hectáreas", range=[0, max(1, maximo * 1.2)])
+    _fig_limpia(fig, height=max(320, 28 * len(ranking) + 120))
+    fig.update_xaxes(title="Hectáreas", range=[0, max(1, maximo * 1.2)],
+                     showgrid=True, gridcolor="rgba(28,43,36,0.08)")
     fig.update_yaxes(categoryorder="array", categoryarray=nombres.tolist(),
-                     autorange="reversed", automargin=True)
-    fig.update_layout(height=max(320, 28 * len(ranking) + 120),
-                      legend=dict(orientation="h", y=1.02, yanchor="bottom"),
-                      margin=dict(t=60, b=40, r=20))
+                     autorange="reversed", automargin=True, showgrid=False)
+    fig.update_layout(legend=dict(orientation="h", y=1.03, yanchor="bottom"),
+                      margin=dict(t=60, b=40, r=20),
+                      bargap=0.35)
     st.plotly_chart(fig, width="stretch")
+    st.caption("Las barras se colorean por tipo de alerta: granate = ambas "
+               "señales, naranja = riesgo crítico, azul = pérdida sobre el "
+               "umbral, verde = sin alerta. La marca vertical es el umbral de "
+               "cada ANP.")
 
 
 # --------------------------------------------------------------------------- #
@@ -884,6 +1012,40 @@ def vista_datos():
     fuente = archivo_subido.name if archivo_subido is not None else "datos_dashboard.csv (ejemplo)"
     st.info(f"Fuente activa: **{fuente}** · {len(monitoreo)} registros · "
             f"{monitoreo['ANP_CODI'].nunique()} ANP.")
+
+    # --- Plantilla / modelo de archivo a subir ------------------------------
+    _tit("Modelo de archivo a subir (plantilla)",
+         "Descarga esta plantilla y llénala con tus datos para asegurarte de que "
+         "subes la información con las columnas correctas. Son las únicas columnas "
+         "obligatorias; el umbral, el exceso y las alertas se calculan solos.")
+    descripcion_cols = {
+        "ANP_CODI": "Código del ANP (texto). Ej.: BP01",
+        "ANP": "Nombre del ANP. Ej.: RÍO NIEVA",
+        "MES_EVALUADO": "Mes evaluado en formato AAAA-MM. Ej.: 2024-01",
+        "PERDIDA_OBSERVADA_HA": "Hectáreas de pérdida observada (número)",
+        "PREDICCION_HA": "Hectáreas de pérdida prevista por el modelo (número)",
+        "RIESGO_ESTIMADO": "Riesgo del modelo: BAJO / MODERADO / ALTO / CRÍTICO",
+        "NIVEL_RIESGO": "Riesgo observado/real: BAJO / MODERADO / ALTO / CRÍTICO",
+    }
+    orden_cols = list(descripcion_cols)
+    st.dataframe(
+        pd.DataFrame({"Columna": orden_cols,
+                      "Obligatoria": ["Sí"] * len(orden_cols),
+                      "Descripción": [descripcion_cols[c] for c in orden_cols]}),
+        hide_index=True, width="stretch",
+    )
+    ejemplo = (monitoreo.sort_values(["ANP_CODI", "MES_EVALUADO"])
+               .loc[:, orden_cols].head(2).copy())
+    ejemplo["MES_EVALUADO"] = pd.to_datetime(
+        ejemplo["MES_EVALUADO"]).dt.strftime("%Y-%m")
+    plantilla_csv = ejemplo.to_csv(index=False).encode("utf-8-sig")
+    st.download_button(
+        "Descargar plantilla CSV (con 2 filas de ejemplo)",
+        data=plantilla_csv, file_name="plantilla_monitoreo.csv",
+        mime="text/csv",
+        help="Modelo de columnas recomendado. Reemplaza las filas de ejemplo por "
+             "tus datos y súbelo desde la barra lateral.",
+    )
 
     _tit("Umbral de alerta recalculado en vivo",
          "El umbral de cada ANP se recalcula desde el histórico cada vez que "
