@@ -27,11 +27,12 @@ Palancas aplicadas en este repositorio:
 5. **Límite de uso.** En *Project → Settings → Usage Limits* pon un tope (p. ej.
    $5) y una alerta, para no llevarte sorpresas.
 
-> **Lo más barato (recomendado):** mueve el **dashboard a Streamlit Community
-> Cloud (gratis)** y deja en Railway solo **API + PostgreSQL**. El dashboard es
-> el servicio más pesado (Streamlit + Plotly); sacarlo de Railway es el mayor
-> ahorro. Con la API en serverless y una BD pequeña, lo de Railway suele caber en
-> el crédito de $5. Ver "Opción B".
+> **Clave en este montaje (todo en Railway):** el dashboard (Streamlit + Plotly)
+> es el servicio más pesado, y aquí también corre en Railway, así que **activar
+> Serverless en el dashboard es lo que más baja la factura**. Dormido no cobra
+> cómputo; despierta en segundos cuando alguien abre la demo. Con los tres
+> servicios en serverless y datos pequeños, el uso real suele caber en el crédito
+> de $5/mes del plan Hobby.
 
 ## 1. Base de datos (Railway)
 
@@ -59,21 +60,23 @@ Palancas aplicadas en este repositorio:
 3. *Networking* → genera dominio público. Verifica en `/` que diga
    `"Conectada a Railway (PostgreSQL)"` y abre `/docs`.
 
-## 3. Dashboard
+## 3. Servicio del Dashboard (Streamlit) en Railway
 
-### Opción A — Dashboard también en Railway
-- **+ New → GitHub Repo** (mismo repo, segundo servicio).
+- **+ New → GitHub Repo** (mismo repo, tercer servicio).
 - *Settings*: **Root Directory:** *(vacío = raíz)* para que el dashboard vea
   `data/` y `models/`. Usa el `requirements.txt` de la raíz.
 - **Start Command:**
   `streamlit run dashboard/app.py --server.port $PORT --server.address 0.0.0.0 --server.headless true`
-- **Serverless:** actívalo. Lee los CSV ya calculados; funciona aunque la BD esté
-  vacía.
+- **Serverless:** **actívalo** (es el servicio más pesado; aquí está el mayor
+  ahorro). Lee los CSV ya calculados; funciona aunque la BD esté vacía.
+- *Networking* → genera dominio público. Esa URL es la que pones en
+  `CORS_ORIGINS` del servicio de la API.
 
-### Opción B — Dashboard en Streamlit Community Cloud (gratis, recomendado)
-- En [share.streamlit.io](https://share.streamlit.io): *New app* → este repo,
-  rama, **Main file path:** `dashboard/app.py`. Usa el `requirements.txt` de la
-  raíz. Es gratis; Railway queda solo con API + Postgres (mínima factura).
+> **Alternativa para gastar $0 en el dashboard:** si algún día quieres sacarlo de
+> la factura, se puede desplegar gratis en
+> [Streamlit Community Cloud](https://share.streamlit.io) (*New app* → este repo,
+> **Main file path:** `dashboard/app.py`) y dejar en Railway solo API + Postgres.
+> No es necesario para este montaje; queda como opción.
 
 ## Notas
 
