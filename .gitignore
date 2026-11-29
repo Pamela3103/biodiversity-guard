@@ -29,3 +29,9 @@ Thumbs.db
 
 # Material del curso (rúbrica, enunciado) — no versionar
 stfu/
+
+# Railway: tooling local de IaC (SDK de Node). No versionar ni subir en deploy.
+node_modules/
+package.json
+package-lock.json
+.railway/
