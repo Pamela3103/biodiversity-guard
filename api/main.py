@@ -2,6 +2,7 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 import pandas as pd
 from sqlalchemy import create_engine, text
+from sqlalchemy.pool import NullPool
 from typing import Optional
 import os
 from dotenv import load_dotenv
@@ -37,7 +38,11 @@ if not DATABASE_URL:
         "Falta configurar DATABASE_URL en las variables de entorno."
     )
 
-engine = create_engine(DATABASE_URL, pool_pre_ping=True)
+# NullPool: no mantiene conexiones abiertas entre peticiones. Así el servicio
+# no conserva una conexión de salida a la BD y puede "dormir" (modo serverless
+# de Railway) cuando no hay tráfico, evitando facturar cómputo en reposo.
+# El costo es abrir una conexión por petición: despreciable para esta demo.
+engine = create_engine(DATABASE_URL, poolclass=NullPool, pool_pre_ping=True)
 
 
 @app.get("/", tags=["Estado del Sistema"])
