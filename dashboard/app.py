@@ -14,6 +14,7 @@ Datos 100% reales:
 """
 import json
 import os
+import time
 import urllib.request
 from io import BytesIO
 from pathlib import Path
@@ -274,6 +275,7 @@ SECCIONES = [
     "06 · Datos y carga",
     "07 · Reportes",
     "08 · Ayuda y detalle técnico",
+    "09 · Estado del sistema",
 ]
 st.sidebar.header("Secciones")
 seccion = st.sidebar.radio(
@@ -318,6 +320,23 @@ def _tit(texto, tip):
     st.markdown(
         f'<div class="bg-tit" title="{t}">{_html.escape(texto)}'
         f'<span class="bgtip" data-tip="{t}">i</span></div>',
+        unsafe_allow_html=True,
+    )
+
+
+def _check(ok, titulo, detalle, tip=None):
+    """Fila de verificación con estado (✓/✗), valor real y globo opcional."""
+    icono = "✅" if ok else "❌"
+    color = "#1E6E4F" if ok else "#9B263B"
+    tipspan = (f'<span class="bgtip" data-tip="{_html.escape(tip, quote=True)}">i</span>'
+               if tip else "")
+    st.markdown(
+        '<div style="display:flex;align-items:center;gap:.5rem;padding:.4rem 0;'
+        'border-bottom:1px solid #EEF4F0;flex-wrap:wrap;">'
+        f'<span style="font-size:1.05rem;">{icono}</span>'
+        f'<span style="font-weight:600;color:{color};">{_html.escape(titulo)}</span>'
+        f'<span style="color:#5B6B63;">— {_html.escape(str(detalle))}</span>'
+        f'{tipspan}</div>',
         unsafe_allow_html=True,
     )
 
@@ -923,7 +942,10 @@ def vista_ayuda():
             "variables ambientales.\n"
             "5. **Confianza del modelo:** métricas y limitaciones.\n"
             "6. **Datos y carga:** sube tu propio CSV de monitoreo.\n"
-            "7. **Reportes:** descarga informes y predicciones."
+            "7. **Reportes:** descarga informes y predicciones.\n"
+            "8. **Ayuda:** esta guía, glosario y detalle técnico.\n"
+            "9. **Estado del sistema:** verifica en vivo que la API, la base de "
+            "datos y los datos estén correctos."
         )
 
     with st.expander("Glosario"):
@@ -968,6 +990,144 @@ def vista_ayuda():
 
 
 # --------------------------------------------------------------------------- #
+# 09 · ESTADO DEL SISTEMA                                                       #
+# --------------------------------------------------------------------------- #
+def vista_estado():
+    _sub("Estado del sistema",
+         "Verificación en vivo de la infraestructura: conexión con la API y la "
+         "base de datos, inventario de tablas, integridad de los datos y modelos. "
+         "Si algo sale en rojo, indica dónde revisar.")
+
+    # 1) Conectividad en tiempo real -----------------------------------------
+    _tit("Conectividad",
+         "Comprobación en tiempo real de la API (FastAPI) y la base de datos "
+         "(PostgreSQL) en Railway.")
+    api_ok = False
+    if API_URL:
+        try:
+            t0 = time.perf_counter()
+            with urllib.request.urlopen(f"{API_URL}/", timeout=12) as r:
+                salud = json.loads(r.read().decode("utf-8"))
+            latencia = (time.perf_counter() - t0) * 1000
+            api_ok = salud.get("estado") == "activo"
+            db_ok = "Conectada" in salud.get("base_de_datos", "")
+            _check(api_ok, "API respondiendo",
+                   f"{salud.get('servicio', 'API')} · {latencia:.0f} ms",
+                   "La API FastAPI respondió correctamente a la petición de estado.")
+            _check(db_ok, "Base de datos conectada",
+                   salud.get("base_de_datos", ""),
+                   "La API ejecutó SELECT 1 contra PostgreSQL con éxito.")
+        except Exception as e:
+            _check(False, "API respondiendo",
+                   f"sin respuesta ({type(e).__name__})",
+                   "No se pudo contactar la API; el dashboard usa el CSV de respaldo.")
+    else:
+        st.info("API_URL no configurada: el dashboard corre con datos locales (CSV).")
+
+    etiqueta = {"api": "API en vivo (PostgreSQL en Railway)",
+                "csv": "CSV local de respaldo",
+                "subido": "archivo subido por el usuario"}[fuente_monitoreo]
+    _check(fuente_monitoreo in ("api", "subido"),
+           "Fuente de datos del dashboard", etiqueta,
+           "De dónde está leyendo el dashboard ahora mismo.")
+
+    # 2) Inventario de la base de datos --------------------------------------
+    _tit("Inventario de la base de datos",
+         "Número de filas por tabla y vista, consultado en vivo a la API. Verifica "
+         "que la base tenga los datos esperados y sea coherente entre tablas.")
+    if api_ok:
+        try:
+            with urllib.request.urlopen(f"{API_URL}/api/estado", timeout=12) as r:
+                est = json.loads(r.read().decode("utf-8"))
+            c = est.get("conteos", {})
+            st.dataframe(
+                pd.DataFrame([{"Tabla / vista": k, "Filas": v} for k, v in c.items()]),
+                hide_index=True, width="stretch",
+            )
+            pred_ok = (c.get("predicciones_frente1") == c.get("predicciones_frente2")
+                       == c.get("monitoreo_dashboard")
+                       == c.get("vista_alertas_dashboard"))
+            _check(pred_ok, "Predicciones coherentes",
+                   f"F1, F2, monitoreo y vista coinciden en "
+                   f"{c.get('predicciones_frente1')} filas",
+                   "Las dos predicciones, la tabla de monitoreo y la vista deben "
+                   "tener el mismo número de registros (ANP × mes).")
+            _check(c.get("datos_historicos") == c.get("maestro_ml"),
+                   "Histórico coherente",
+                   f"datos_historicos y maestro_ml: {c.get('maestro_ml')} filas",
+                   "El histórico modelado y el maestro deben cubrir las mismas filas.")
+            _check(c.get("anp", 0) >= 1, "Catálogo de ANP",
+                   f"{c.get('anp')} áreas registradas",
+                   "La tabla anp está poblada.")
+        except Exception as e:
+            st.warning(f"No se pudo obtener el inventario: {e}")
+    else:
+        st.info("Inventario no disponible sin conexión a la API.")
+
+    # 3) Integridad del monitoreo en uso -------------------------------------
+    _tit("Integridad de los datos de monitoreo",
+         "Chequeos sobre los datos que el dashboard está usando en este momento.")
+    n_anp = monitoreo["ANP_CODI"].nunique()
+    n_meses = monitoreo["MES_EVALUADO"].nunique()
+    n_reg = len(monitoreo)
+    _check(n_reg == n_anp * n_meses, "Rejilla completa ANP × mes",
+           f"{n_anp} ANP × {n_meses} meses = {n_anp * n_meses}; registros: {n_reg}",
+           "Debe existir un registro por cada ANP y cada mes evaluado.")
+    cols_clave = ["PERDIDA_OBSERVADA_HA", "PREDICCION_HA", "UMBRAL_ALERTA_HA",
+                  "EXCESO_HA", "RIESGO_ESTIMADO", "NIVEL_RIESGO", "TIPO_ALERTA"]
+    _check(not monitoreo[cols_clave].isna().any().any(),
+           "Sin valores faltantes", "columnas clave completas",
+           "Ninguna columna crítica tiene celdas vacías.")
+    _check(monitoreo["RIESGO_ESTIMADO"].isin(D.ORDEN_RIESGO).all()
+           and monitoreo["NIVEL_RIESGO"].isin(D.ORDEN_RIESGO).all(),
+           "Niveles de riesgo válidos", "todos en BAJO/MODERADO/ALTO/CRÍTICO",
+           "Los niveles de riesgo respetan el catálogo.")
+    _check(monitoreo["TIPO_ALERTA"].isin(D.TIPOS_ALERTA + [D.SIN_ALERTA]).all(),
+           "Tipos de alerta válidos", "dentro del catálogo",
+           "Todos los tipos de alerta son reconocidos.")
+
+    # 4) Modelos --------------------------------------------------------------
+    _tit("Modelos entrenados",
+         "Verifica que las métricas finales de los modelos estén disponibles.")
+    if metricas is not None:
+        f1m = metricas.get("F1_regresion", {})
+        f2m = metricas.get("F2_clasificacion", {})
+        _check(True, "Métricas de modelos cargadas", "metricas_finales.json",
+               "El archivo con el desempeño final de los modelos se leyó bien.")
+        _check(True, f"Frente 1 · {f1m.get('modelo', 'Random Forest')}",
+               f"MAE {f1m.get('MAE', float('nan')):.2f} ha · "
+               f"R² {f1m.get('R2', float('nan')):.2f}",
+               "Modelo de regresión de pérdida de bosque.")
+        _check(True, f"Frente 2 · {f2m.get('modelo', 'CatBoost')}",
+               f"Accuracy {f2m.get('Accuracy', float('nan')):.1%} · "
+               f"F1 macro {f2m.get('F1_Macro', float('nan')):.1%}",
+               "Modelo de clasificación de nivel de riesgo.")
+    else:
+        _check(False, "Métricas de modelos", "metricas_finales.json no disponible",
+               "No se encontró el archivo de métricas.")
+
+    # 5) Coordenadas ----------------------------------------------------------
+    _tit("Coordenadas geográficas",
+         "Verifica que las coordenadas de las ANP estén cargadas y dentro del "
+         "territorio peruano.")
+    if coords is not None:
+        dentro = (coords["lat"].between(-19, 1).all()
+                  and coords["lon"].between(-82, -68).all())
+        _check(True, "Coordenadas cargadas",
+               f"{len(coords)} ANP georreferenciadas",
+               "El archivo coordenadas_anp.csv se leyó correctamente.")
+        _check(dentro, "Dentro del territorio peruano",
+               "todas dentro del recuadro de Perú (lat −19…1, lon −82…−68)",
+               "Ninguna coordenada cae fuera del Perú.")
+    else:
+        _check(False, "Coordenadas", "coordenadas_anp.csv no disponible",
+               "No se encontró el archivo de coordenadas.")
+
+    st.caption("Esta sección consulta la infraestructura en tiempo real cada vez "
+               "que la abres o la recargas.")
+
+
+# --------------------------------------------------------------------------- #
 # Enrutado                                                                      #
 # --------------------------------------------------------------------------- #
 VISTAS = {
@@ -979,5 +1139,6 @@ VISTAS = {
     SECCIONES[5]: vista_datos,
     SECCIONES[6]: vista_reportes,
     SECCIONES[7]: vista_ayuda,
+    SECCIONES[8]: vista_estado,
 }
 VISTAS[seccion]()

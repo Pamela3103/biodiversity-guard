@@ -211,3 +211,24 @@ def obtener_maestro(
         params["anp_codi"] = anp_codi
     df = pd.read_sql(text(query), engine, params=params)
     return df.astype(object).where(df.notnull(), None).to_dict(orient="records")
+
+
+@app.get("/api/estado", tags=["Estado del Sistema"])
+def estado_detallado():
+    """Diagnóstico de infraestructura: número de filas por tabla y vista, para
+    verificar en vivo la integridad de la base de datos desde el dashboard."""
+    tablas = [
+        "anp", "datos_historicos", "datos_frente1", "datos_frente2",
+        "predicciones_frente1", "predicciones_frente2",
+        "monitoreo_dashboard", "maestro_ml", "vista_alertas_dashboard",
+    ]
+    conteos = {}
+    try:
+        with engine.connect() as conn:
+            for t in tablas:
+                conteos[t] = int(
+                    conn.execute(text(f'SELECT count(*) FROM "{t}"')).scalar()
+                )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error consultando la BD: {e}")
+    return {"base_de_datos": "PostgreSQL en Railway", "conteos": conteos}
