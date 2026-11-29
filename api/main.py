@@ -38,6 +38,15 @@ if not DATABASE_URL:
         "Falta configurar DATABASE_URL en las variables de entorno."
     )
 
+# Fijar el driver psycopg2 de forma explícita. SQLAlchemy 2.1 resuelve
+# "postgresql://" al driver psycopg (v3); este servicio instala
+# psycopg2-binary (api/requirements.txt), así que lo dejamos explícito en la URL
+# para no depender del driver por defecto de la versión de SQLAlchemy.
+if DATABASE_URL.startswith("postgresql://"):
+    DATABASE_URL = "postgresql+psycopg2://" + DATABASE_URL[len("postgresql://"):]
+elif DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = "postgresql+psycopg2://" + DATABASE_URL[len("postgres://"):]
+
 # NullPool: no mantiene conexiones abiertas entre peticiones. Así el servicio
 # no conserva una conexión de salida a la BD y puede "dormir" (modo serverless
 # de Railway) cuando no hay tráfico, evitando facturar cómputo en reposo.

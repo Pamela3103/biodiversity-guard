@@ -136,6 +136,14 @@ def main():
 
     from sqlalchemy import create_engine, text  # import tardío: solo al cargar
 
+    # Fijar el driver psycopg2 explícitamente. SQLAlchemy 2.1 resuelve
+    # "postgresql://" al driver psycopg (v3); usamos psycopg2-binary (el mismo
+    # que instala la API en Railway), así que lo dejamos explícito en la URL.
+    if url.startswith("postgresql://"):
+        url = "postgresql+psycopg2://" + url[len("postgresql://"):]
+    elif url.startswith("postgres://"):
+        url = "postgresql+psycopg2://" + url[len("postgres://"):]
+
     engine = create_engine(url, pool_pre_ping=True)
     with engine.begin() as conn:
         if args.reset:
