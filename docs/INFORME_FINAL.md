@@ -172,28 +172,43 @@ PostgreSQL (Railway)** → **API REST (FastAPI, `api/main.py`)** → **Dashboard
 (Streamlit, `dashboard/app.py`)**. El despliegue en Railway sirve el proyecto ya
 entrenado (ver `DESPLIEGUE_RAILWAY.md`); el entrenamiento se hace en local.
 
-- **Base de datos:** esquema en `database/` (6 tablas: `anp`, `datos_historicos`,
-  `datos_frente1`, `datos_frente2`, `predicciones_frente1`, `predicciones_frente2`)
-  + vista `vista_alertas_dashboard`. Migración en
+- **Base de datos:** esquema en `database/` (6 tablas del modelo: `anp`,
+  `datos_historicos`, `datos_frente1`, `datos_frente2`, `predicciones_frente1`,
+  `predicciones_frente2`) + vista `vista_alertas_dashboard`, más 2 tablas de
+  servicio al dashboard (`monitoreo_dashboard`, `maestro_ml`). Carga en
   `notebooks/05_Integracion_con_Railway.ipynb` (o `python src/cargar_bd.py`).
+  Conteos verificados tras la carga: `anp` 31, `datos_historicos` 1298,
+  `datos_frente1` 1140, `datos_frente2` 1180, `predicciones_frente1` 240,
+  `predicciones_frente2` 240, `monitoreo_dashboard` 240, `maestro_ml` 1298,
+  `vista_alertas_dashboard` 240.
 - **API REST:** expone catálogo, históricos, *feature store* y predicciones de ambos
-  frentes, y un endpoint consolidado de alertas.
+  frentes, un endpoint consolidado de alertas, los datos del dashboard
+  (`/api/monitoreo`, `/api/maestro`) y un diagnóstico de infraestructura
+  (`/api/estado`). Documentación interactiva en `/docs`.
 - **Reproducibilidad:** `python src/entrenar_modelos_finales.py` regenera modelos y
   predicciones desde los datos locales (sin depender de Google Colab).
+- **Umbral de alerta reproducible:** el umbral de cada ANP y temporada es el
+  percentil 75 de su pérdida mensual histórica; `src/calcular_umbrales.py` lo
+  calcula de forma reproducible (reproduce los umbrales validados de 2023 en las
+  40 combinaciones ANP × temporada, error ~1e-15 ha; `--verificar`) y el dashboard
+  lo recalcula en vivo. Metodología completa en [`UMBRAL_ALERTA.md`](UMBRAL_ALERTA.md).
 
-**Dashboard de visualización.** Herramienta en Streamlit organizada en **ocho
+**URLs de producción (Railway).**
+- Dashboard: https://dashboard-production-98aa0e6e.up.railway.app
+- API: https://api-production-21512ca8.up.railway.app (ver `/docs`)
+
+**Dashboard de visualización.** Herramienta en Streamlit organizada en **nueve
 secciones** (Inicio, Mapa y monitoreo, ¿Qué hacer?, Indicadores, Confianza del
-modelo, Datos y carga, Reportes, Ayuda), con mapa geográfico de las ANP por nivel
-de riesgo y carga de archivos desde la interfaz (barra lateral) para evaluar
-nuevos datos. Consume las predicciones de los modelos finales.
+modelo, Datos y carga, Reportes, Ayuda, Estado del sistema), con mapa geográfico de
+las ANP por nivel de riesgo y carga de archivos desde la interfaz (barra lateral)
+para evaluar nuevos datos. **Consume los datos en vivo desde la API** (PostgreSQL en
+Railway), con respaldo en CSV local si la API no responde; al subir un CSV recalcula
+el umbral, el exceso y las alertas desde el histórico. La sección "Estado del
+sistema" verifica en tiempo real la conectividad, el inventario de tablas y la
+integridad de los datos. Guía de uso en [`MANUAL_USUARIO.md`](MANUAL_USUARIO.md).
 
-> ⚠️ COMPLETAR: insertar **capturas** del dashboard en funcionamiento. Pendiente
-> técnico declarado: el dashboard aún lee un CSV estático; conectar su consumo a la
-> API para evidenciar el flujo end-to-end completo.
-
-> ⚠️ COMPLETAR: evidencia de la **conexión a la base de datos común** (capturas de
-> la base en Railway con las tablas pobladas / conteos de filas tras ejecutar
-> `src/cargar_bd.py` o el notebook 05).
+> ⚠️ COMPLETAR: insertar **capturas** del dashboard en funcionamiento (las URLs de
+> producción de arriba permiten tomarlas en vivo).
 
 ---
 

@@ -25,7 +25,16 @@ biodiversity-guard/
 │   ├── baseline/         # Modelos baseline (Hito 2: lineal y logística)
 │   └── final/            # Modelos finales (RF y CatBoost) + preprocesadores + métricas
 ├── notebooks/            # EDA, preparación, experimentación, entrenamiento e integración
-└── src/                  # Scripts reproducibles: entrenamiento final y datos del dashboard
+├── src/                  # Scripts reproducibles: entrenamiento, datos del dashboard y umbrales
+└── tests/                # Pruebas automatizadas (pytest) del umbral y la carga de datos
+```
+
+## Pruebas
+
+```bash
+python -m pip install -r requirements.txt -r requirements-dev.txt
+python -m pytest tests/ -q          # suite de pruebas
+python src/calcular_umbrales.py --verificar   # el umbral p75 reproduce lo validado
 ```
 
 ## Orden de trabajo de los notebooks
@@ -53,9 +62,10 @@ fuera de Google Colab.
 
 ## Dashboard
 
-El dashboard (Streamlit + Plotly) está organizado en **ocho secciones**:
+El dashboard (Streamlit + Plotly) está organizado en **nueve secciones**:
 Inicio, Mapa y monitoreo, ¿Qué hacer?, Indicadores, Confianza del modelo,
-Datos y carga, Reportes, y Ayuda y detalle técnico.
+Datos y carga, Reportes, Ayuda y detalle técnico, y Estado del sistema.
+Guía de uso: [`docs/MANUAL_USUARIO.md`](docs/MANUAL_USUARIO.md).
 
 Fuentes de datos (todas reales):
 
@@ -69,8 +79,12 @@ Fuentes de datos (todas reales):
 - `models/final/metricas_finales.json`: métricas mostradas en «Confianza».
 
 Permite **subir un CSV de monitoreo** desde la barra lateral (se valida antes
-de usarse). **Todavía no consume la API FastAPI** ni guarda de forma
-persistente; esa integración queda como trabajo posterior.
+de usarse). Al subir datos, el **umbral de alerta se recalcula desde el
+histórico** (percentil 75 por ANP y temporada; ver
+[`docs/UMBRAL_ALERTA.md`](docs/UMBRAL_ALERTA.md)) junto con el exceso y las
+alertas. El dashboard **consume los datos en vivo desde la API FastAPI**
+(PostgreSQL en Railway), con respaldo en el CSV local si la API no responde; el
+guardado permanente de lo subido requeriría escritura en la base (hoy solo lee).
 
 Para ejecutarlo:
 
