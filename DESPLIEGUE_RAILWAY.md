@@ -12,10 +12,12 @@ tener servicios **encendidos 24/7**, aunque nadie los use.
 
 Palancas aplicadas en este repositorio:
 
-1. **Serverless (dormir al estar ocioso).** Actívalo en cada servicio web
-   (*Settings → Serverless*). Duerme tras ~5–10 min sin tráfico y **no cobra
-   cómputo mientras duerme**; despierta solo al recibir una petición (arranque en
-   frío de pocos segundos, aceptable para una demo).
+1. **Serverless (dormir al estar ocioso).** Útil en la **API** (*Settings →
+   Serverless*): duerme sin tráfico y **no cobra cómputo mientras duerme**;
+   despierta en segundos al recibir una petición. **En el dashboard se deja
+   DESACTIVADO a propósito:** el arranque en frío hacía que el primer ingreso
+   saliera en blanco, y la UX manda. Siempre caliente cuesta un poco más, pero
+   carga al instante.
 2. **API que sí puede dormir.** `api/main.py` usa `NullPool`: no deja conexiones
    a la BD abiertas entre peticiones. Una conexión abierta mantendría el servicio
    despierto (y facturando); con `NullPool` puede dormir de verdad.
@@ -27,12 +29,12 @@ Palancas aplicadas en este repositorio:
 5. **Límite de uso.** En *Project → Settings → Usage Limits* pon un tope (p. ej.
    $5) y una alerta, para no llevarte sorpresas.
 
-> **Clave en este montaje (todo en Railway):** el dashboard (Streamlit + Plotly)
-> es el servicio más pesado, y aquí también corre en Railway, así que **activar
-> Serverless en el dashboard es lo que más baja la factura**. Dormido no cobra
-> cómputo; despierta en segundos cuando alguien abre la demo. Con los tres
-> servicios en serverless y datos pequeños, el uso real suele caber en el crédito
-> de $5/mes del plan Hobby.
+> **Compromiso UX vs. costo:** el dashboard (Streamlit + Plotly) es el servicio
+> más pesado. Priorizamos UX y lo dejamos **siempre encendido** (carga al instante,
+> sin pantalla en blanco). Si en algún momento se quiere el **máximo ahorro**, se
+> puede activar app-sleep en el dashboard asumiendo un arranque en frío de unos
+> segundos en el primer ingreso. La API sí queda en serverless. Con datos pequeños,
+> el uso suele caber en el crédito de $5/mes del plan Hobby.
 
 ## 1. Base de datos (Railway)
 
@@ -48,40 +50,60 @@ Palancas aplicadas en este repositorio:
    python src/cargar_bd.py --reset     # carga de verdad
    ```
 
-## 2. Servicio de la API (FastAPI) en Railway
+## 2. Despliegue de los servicios (vía `railway up`)
 
-1. **+ New → GitHub Repo** → este repositorio.
-2. *Settings* del servicio:
-   - **Root Directory:** `api`  (así instala solo `api/requirements.txt`).
-   - **Start Command:** `uvicorn main:app --host 0.0.0.0 --port $PORT`
-   - **Variables:** `DATABASE_URL` (referencia la del Postgres) y `CORS_ORIGINS`
-     (la URL pública del dashboard, o `*` para pruebas).
-   - **Serverless:** actívalo.
-3. *Networking* → genera dominio público. Verifica en `/` que diga
-   `"Conectada a Railway (PostgreSQL)"` y abre `/docs`.
+El repo es **privado y de Pamela**, y el GitHub App de Railway (cuenta de Robert)
+no tiene acceso, así que el **auto-deploy por `git push` no está disponible**. Se
+despliega subiendo el código local con el CLI:
 
-## 3. Servicio del Dashboard (Streamlit) en Railway
+```bash
+railway link                     # una vez: enlaza esta carpeta al proyecto
+railway up --service api
+railway up --service dashboard
+```
 
-- **+ New → GitHub Repo** (mismo repo, tercer servicio).
-- *Settings*: **Root Directory:** *(vacío = raíz)* para que el dashboard vea
-  `data/` y `models/`. Usa el `requirements.txt` de la raíz.
-- **Start Command:**
-  `streamlit run dashboard/app.py --server.port $PORT --server.address 0.0.0.0 --server.headless true`
-- **Serverless:** **actívalo** (es el servicio más pesado; aquí está el mayor
-  ahorro). Lee los CSV ya calculados; funciona aunque la BD esté vacía.
-- *Networking* → genera dominio público. Esa URL es la que pones en
-  `CORS_ORIGINS` del servicio de la API.
+> Para habilitar auto-deploy por push, **Pamela** (dueña del repo) debe instalar el
+> Railway GitHub App en su repo y dar acceso. Mientras tanto se usa `railway up`.
 
-> **Alternativa para gastar $0 en el dashboard:** si algún día quieres sacarlo de
-> la factura, se puede desplegar gratis en
+La configuración de cada servicio (start command, healthcheck, app-sleep) vive en
+Infrastructure-as-Code: `.railway/railway.ts` (local; requiere `npm install railway`
+y se aplica con `railway config apply`).
+
+### API (FastAPI)
+- **Root Directory:** `api` (instala solo `api/requirements.txt`).
+- **Start Command:** `uvicorn main:app --host 0.0.0.0 --port $PORT`
+- **Healthcheck:** `/`
+- **Variables:** `DATABASE_URL = ${{Postgres.DATABASE_URL}}` (URL **interna**, red
+  privada, sin egress) y `CORS_ORIGINS` (dominio público del dashboard).
+- Verifica en `/` que diga `"Conectada a Railway (PostgreSQL)"` y abre `/docs`.
+
+### Dashboard (Streamlit)
+- **Root Directory:** *(raíz)* para ver `data/` y los CSV ya calculados. Usa el
+  `requirements.txt` de la raíz (versiones fijas).
+- **Start Command** (los flags son necesarios detrás del proxy de Railway):
+  ```
+  streamlit run dashboard/app.py --server.port $PORT --server.address 0.0.0.0 \
+    --server.headless true --server.enableCORS false \
+    --server.enableXsrfProtection false --server.fileWatcherType none \
+    --browser.gatherUsageStats false
+  ```
+- **Healthcheck:** `/_stcore/health` **(imprescindible)**. Sin él, Railway enruta
+  tráfico antes de que Streamlit esté listo y el primer ingreso sale **en blanco**
+  hasta recargar.
+- **App-sleep (serverless): DESACTIVADO** en el dashboard, para que esté siempre
+  caliente y cargue al instante (sin arranque en frío). La API sí puede dormir.
+- **Networking:** genera dominio público; esa URL va en `CORS_ORIGINS` de la API.
+
+> **Alternativa para gastar $0 en el dashboard:** se puede desplegar gratis en
 > [Streamlit Community Cloud](https://share.streamlit.io) (*New app* → este repo,
 > **Main file path:** `dashboard/app.py`) y dejar en Railway solo API + Postgres.
-> No es necesario para este montaje; queda como opción.
+> Queda como opción.
 
 ## Notas
 
 - Actualizar predicciones/modelos: se reentrena en local
   (`python src/entrenar_modelos_finales.py`), se regenera el CSV
   (`python src/generar_datos_dashboard.py`), se recarga la BD
-  (`python src/cargar_bd.py --reset`) y se hace push; Railway redepliega solo.
+  (`python src/cargar_bd.py --reset`) y se redepliega con
+  `railway up --service dashboard` (y/o `api`).
 - `DATABASE_URL` y credenciales van en variables de entorno, nunca en el repo.
