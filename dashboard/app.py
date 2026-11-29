@@ -14,6 +14,7 @@ Datos 100% reales:
 """
 import json
 import os
+import sys
 import time
 import urllib.request
 from io import BytesIO
@@ -32,6 +33,10 @@ from sklearn.metrics import (
 )
 
 import datos as D
+
+# El cálculo del umbral vive en src/ (lo comparten dashboard y utilidades).
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+import calcular_umbrales as U  # noqa: E402
 
 st.set_page_config(
     page_title="Biodiversity Guard",
@@ -205,11 +210,34 @@ archivo_subido = st.sidebar.file_uploader(
     "Subir un CSV de monitoreo",
     type="csv",
     help=(
-        "Mismo formato que datos_dashboard.csv (ANP, mes, pérdida "
-        "observada/prevista, umbral, riesgo y tipo de alerta). Si no subes "
-        "nada, se usan los datos de ejemplo de 2023."
+        "Columnas mínimas: ANP_CODI, ANP, MES_EVALUADO (YYYY-MM), "
+        "PERDIDA_OBSERVADA_HA, PREDICCION_HA, RIESGO_ESTIMADO y NIVEL_RIESGO. "
+        "El umbral, el exceso y la alerta se recalculan solos desde el "
+        "histórico; no hace falta precalcularlos. Si no subes nada, se usan "
+        "los datos de ejemplo de 2023."
     ),
 )
+
+# Ventana del histórico con la que se recalcula el umbral (p75 por ANP y
+# temporada). "Todo el histórico" reproduce los umbrales validados del proyecto;
+# las ventanas móviles hacen que el umbral se adapte a lo más reciente.
+_VENTANAS = {
+    "Todo el histórico (recomendado)": None,
+    "Últimos 36 meses": 36,
+    "Últimos 24 meses": 24,
+}
+_opcion_ventana = st.sidebar.selectbox(
+    "Histórico para el umbral",
+    list(_VENTANAS),
+    index=0,
+    help=(
+        "Con cuánta historia se calcula el umbral de alerta de cada ANP. "
+        "'Todo el histórico' usa 2019–2022 y reproduce los umbrales validados; "
+        "una ventana móvil recalcula con los meses más recientes y se adapta a "
+        "cambios nuevos."
+    ),
+)
+ventana_meses = _VENTANAS[_opcion_ventana]
 
 # Fuente de datos del monitoreo. Prioridad: archivo subido → API en vivo
 # (PostgreSQL en Railway) → CSV del repositorio. Nunca se rompe: si la API
@@ -262,6 +290,43 @@ try:
     metricas = cargar_metricas(leer(RUTA_METRICAS))
 except (OSError, ValueError):
     metricas = None
+
+# --------------------------------------------------------------------------- #
+# Recálculo EN VIVO del umbral de alerta.                                      #
+# El umbral de cada ANP y temporada se recalcula aquí a partir de la pérdida   #
+# mensual histórica del maestro (p75; src/calcular_umbrales.py), y se vuelven  #
+# a derivar el exceso y las alertas. Con "Todo el histórico" reproduce los     #
+# umbrales validados; al subir un CSV o acortar la ventana, se recalcula de    #
+# verdad. No se inventa nada: sin histórico suficiente, el umbral se marca     #
+# poco confiable (CONFIABLE=False) y las ANP sin historia quedan sin umbral.   #
+# --------------------------------------------------------------------------- #
+umbrales_vigentes = None
+umbral_recalculado = False
+if maestro is not None and "AREA_DEFO_TOTAL" in maestro.columns:
+    try:
+        corte = pd.to_datetime(monitoreo["MES_EVALUADO"]).min()
+        umbrales_vigentes = U.calcular_umbrales(
+            maestro, col_fecha="FECHA", corte=corte, ventana_meses=ventana_meses
+        )
+        monitoreo = U.aplicar_umbrales(monitoreo, umbrales_vigentes)
+        monitoreo["PRIORIDAD"] = D.prioridad_alerta(monitoreo["TIPO_ALERTA"])
+        monitoreo = monitoreo.sort_values(
+            ["MES_EVALUADO", "ANP_CODI"]
+        ).reset_index(drop=True)
+        umbral_recalculado = True
+    except Exception as error:  # noqa: BLE001
+        st.sidebar.warning(f"No se pudo recalcular el umbral: {error}")
+
+# Si no se pudo recalcular y el CSV tampoco traía las columnas derivadas, no se
+# puede continuar: se avisa en lugar de romper más adelante.
+_faltan_derivadas = {"UMBRAL_ALERTA_HA", "EXCESO_HA", "TIPO_ALERTA"} - set(monitoreo.columns)
+if _faltan_derivadas:
+    st.error(
+        "No hay histórico para calcular el umbral y el CSV subido no trae las "
+        "columnas derivadas (" + ", ".join(sorted(_faltan_derivadas)) + "). "
+        "Sube un histórico (maestro) o un CSV que ya incluya esas columnas."
+    )
+    st.stop()
 
 nombres_anp = (
     monitoreo.drop_duplicates("ANP_CODI")
@@ -820,6 +885,38 @@ def vista_datos():
     st.info(f"Fuente activa: **{fuente}** · {len(monitoreo)} registros · "
             f"{monitoreo['ANP_CODI'].nunique()} ANP.")
 
+    _tit("Umbral de alerta recalculado en vivo",
+         "El umbral de cada ANP se recalcula desde el histórico cada vez que "
+         "cargas datos; no es un número fijo del archivo. Así, si subes un CSV "
+         "o cambias la ventana, el umbral y las alertas se ajustan de verdad.")
+    if umbral_recalculado and umbrales_vigentes is not None:
+        anp_mon = set(monitoreo["ANP_CODI"])
+        uv = umbrales_vigentes[umbrales_vigentes["ANP_CODI"].isin(anp_mon)]
+        poco = int((~uv["CONFIABLE"]).sum())
+        st.markdown(
+            "- Regla: **percentil 75** de la pérdida mensual histórica, "
+            "calculado por ANP y por temporada (seca / lluviosa).\n"
+            f"- Histórico usado: **{_opcion_ventana}** (previo al período evaluado).\n"
+            "- A partir del umbral se recalculan el exceso y los tipos de alerta."
+        )
+        if poco:
+            st.warning(
+                f"{poco} combinación(es) ANP-temporada tienen menos de "
+                f"{U.MINIMO_MESES} meses de histórico: el umbral se calcula "
+                "igual, pero queda marcado como poco confiable."
+            )
+            tabla = uv.loc[~uv["CONFIABLE"],
+                           ["ANP_CODI", "TEMPORADA", "UMBRAL_ALERTA_HA", "N_HIST"]]
+            st.dataframe(tabla.round(2), hide_index=True, width="stretch")
+        else:
+            st.caption(
+                f"Todas las ANP del monitoreo tienen histórico suficiente "
+                f"(>= {U.MINIMO_MESES} meses); los umbrales son confiables."
+            )
+    else:
+        st.info("Umbral tomado del archivo subido (no hubo histórico para "
+                "recalcularlo).")
+
     _tit("Validaciones que aplica el sistema",
          "Chequeos automáticos que corre el dashboard sobre cualquier CSV antes "
          "de usarlo, para evitar datos mal formados.")
@@ -1102,6 +1199,21 @@ def vista_estado():
     chk(monitoreo["TIPO_ALERTA"].isin(D.TIPOS_ALERTA + [D.SIN_ALERTA]).all(),
         "Tipos de alerta válidos", "dentro del catálogo",
         "Todos los tipos de alerta son reconocidos.")
+    chk(umbral_recalculado,
+        "Umbral recalculado en vivo",
+        f"p75 por ANP y temporada · histórico: {_opcion_ventana}"
+        if umbral_recalculado else "se usó el umbral del archivo (sin histórico)",
+        "El umbral se recalcula desde el histórico con src/calcular_umbrales.py; "
+        "no es un valor fijo del CSV.")
+    if umbrales_vigentes is not None:
+        _anp_mon = set(monitoreo["ANP_CODI"])
+        _uv = umbrales_vigentes[umbrales_vigentes["ANP_CODI"].isin(_anp_mon)]
+        _poco = int((~_uv["CONFIABLE"]).sum())
+        chk(_poco == 0, "Umbrales con histórico suficiente",
+            f"{len(_uv) - _poco}/{len(_uv)} combinaciones ANP-temporada con "
+            f">= {U.MINIMO_MESES} meses",
+            "Cada umbral debe apoyarse en un mínimo de meses de histórico para "
+            "considerarse confiable.")
 
     # 4) Modelos --------------------------------------------------------------
     _tit("Modelos entrenados",

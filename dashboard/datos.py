@@ -44,11 +44,21 @@ MESES = [
     "Jul", "Ago", "Sep", "Oct", "Nov", "Dic",
 ]
 
-COLUMNAS_MONITOREO = {
-    "ANP_CODI", "ANP", "MES_EVALUADO", "TEMPORADA",
-    "PERDIDA_OBSERVADA_HA", "PREDICCION_HA", "UMBRAL_ALERTA_HA",
-    "EXCESO_HA", "RIESGO_ESTIMADO", "NIVEL_RIESGO", "TIPO_ALERTA",
+# Columnas mínimas que SIEMPRE debe traer un CSV de monitoreo: identificación,
+# período, pérdida observada, predicción del modelo y nivel de riesgo. Con esto
+# basta: el umbral, el exceso y el tipo de alerta se recalculan desde el
+# histórico (src/calcular_umbrales.py).
+COLUMNAS_BASE = {
+    "ANP_CODI", "ANP", "MES_EVALUADO",
+    "PERDIDA_OBSERVADA_HA", "PREDICCION_HA",
+    "RIESGO_ESTIMADO", "NIVEL_RIESGO",
 }
+# Columnas derivadas: si vienen en el CSV se validan y aprovechan; si no, se
+# recalculan. Nunca son obligatorias para subir datos.
+COLUMNAS_DERIVADAS = {
+    "TEMPORADA", "UMBRAL_ALERTA_HA", "EXCESO_HA", "TIPO_ALERTA",
+}
+COLUMNAS_MONITOREO = COLUMNAS_BASE | COLUMNAS_DERIVADAS
 
 # Columnas numéricas de actividades ilegales / ambientales en el maestro.
 ACTIVIDADES = {
@@ -68,41 +78,59 @@ def mes_legible(fecha):
     return f"{MESES[fecha.month - 1]} {fecha.year}"
 
 
+def prioridad_alerta(tipo_alerta):
+    """Mapea un TIPO_ALERTA a un orden (0 = más urgente) para ordenar tablas."""
+    orden = {tipo: i for i, tipo in enumerate(TIPOS_ALERTA + [SIN_ALERTA])}
+    return tipo_alerta.map(orden)
+
+
 def cargar_monitoreo(contenido):
-    """Valida y normaliza el CSV de monitoreo 2023. `contenido` son bytes."""
+    """Valida y normaliza un CSV de monitoreo. `contenido` son bytes.
+
+    Solo exige las columnas base (ANP, mes, pérdida observada, predicción y
+    riesgo). Las columnas derivadas (umbral, exceso, tipo de alerta) son
+    opcionales: si vienen se validan y se conservan, y si no, el dashboard las
+    recalcula desde el histórico. Así se puede subir un CSV de datos crudos sin
+    tener que precalcular nada.
+    """
     df = pd.read_csv(
         BytesIO(contenido),
         encoding="utf-8-sig",
         dtype={"ANP_CODI": str},
     )
-    faltantes = COLUMNAS_MONITOREO - set(df.columns)
+    faltantes = COLUMNAS_BASE - set(df.columns)
     if faltantes:
-        raise ValueError(f"Faltan columnas: {', '.join(sorted(faltantes))}")
+        raise ValueError(
+            "Faltan columnas obligatorias: " + ", ".join(sorted(faltantes))
+        )
 
-    df = df.loc[:, sorted(COLUMNAS_MONITOREO)].copy()
+    columnas = sorted(COLUMNAS_BASE | (COLUMNAS_DERIVADAS & set(df.columns)))
+    df = df.loc[:, columnas].copy()
+
     df["MES_EVALUADO"] = pd.to_datetime(
         df["MES_EVALUADO"], format="%Y-%m", errors="raise"
     )
-    for columna in [
-        "PERDIDA_OBSERVADA_HA", "PREDICCION_HA",
-        "UMBRAL_ALERTA_HA", "EXCESO_HA",
-    ]:
+    numericas = [c for c in [
+        "PERDIDA_OBSERVADA_HA", "PREDICCION_HA", "UMBRAL_ALERTA_HA", "EXCESO_HA",
+    ] if c in df.columns]
+    for columna in numericas:
         df[columna] = pd.to_numeric(df[columna], errors="raise")
 
-    if df.empty or df.isna().any().any():
-        raise ValueError("El CSV está vacío o tiene datos requeridos faltantes.")
+    if df.empty:
+        raise ValueError("El CSV está vacío.")
+    if df.loc[:, sorted(COLUMNAS_BASE)].isna().any().any():
+        raise ValueError("Faltan datos en columnas obligatorias.")
     if df.duplicated(["ANP_CODI", "MES_EVALUADO"]).any():
         raise ValueError("Hay registros duplicados para una misma ANP y mes.")
-    if not df["TIPO_ALERTA"].isin(TIPOS_ALERTA + [SIN_ALERTA]).all():
-        raise ValueError("El CSV contiene tipos de alerta desconocidos.")
     for columna in ["RIESGO_ESTIMADO", "NIVEL_RIESGO"]:
         if not df[columna].isin(ORDEN_RIESGO).all():
             raise ValueError(f"Hay niveles de riesgo desconocidos en {columna}.")
+    if "TIPO_ALERTA" in df.columns:
+        if not df["TIPO_ALERTA"].isin(TIPOS_ALERTA + [SIN_ALERTA]).all():
+            raise ValueError("El CSV contiene tipos de alerta desconocidos.")
+        df["PRIORIDAD"] = prioridad_alerta(df["TIPO_ALERTA"])
 
-    df["PRIORIDAD"] = df["TIPO_ALERTA"].map(
-        {tipo: i for i, tipo in enumerate(TIPOS_ALERTA + [SIN_ALERTA])}
-    )
-    return df.sort_values(["MES_EVALUADO", "ANP_CODI"])
+    return df.sort_values(["MES_EVALUADO", "ANP_CODI"]).reset_index(drop=True)
 
 
 def cargar_maestro(contenido):
