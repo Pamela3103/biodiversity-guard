@@ -24,13 +24,7 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
-from sklearn.metrics import (
-    balanced_accuracy_score,
-    confusion_matrix,
-    f1_score,
-    mean_absolute_error,
-    recall_score,
-)
+from sklearn.metrics import confusion_matrix, recall_score
 
 import datos as D
 
@@ -642,11 +636,17 @@ def vista_mapa():
     fig.update_layout(height=560, margin=dict(l=0, r=0, t=10, b=0),
                       legend_title_text="Riesgo (último mes)")
     st.plotly_chart(fig, width="stretch")
+    n_sin = int((mapa["Riesgo estimado"].eq("Sin monitoreo")).sum())
     st.caption(
         "Color = nivel de riesgo estimado en el último mes evaluado "
         f"({D.mes_legible(ultimo_mes)}); tamaño = deforestación del último mes "
-        "histórico. Las ANP sin datos de monitoreo se muestran en gris. "
-        "Coordenadas aproximadas al centroide (ver columna fuente/confianza)."
+        "histórico. Coordenadas aproximadas al centroide (ver columna "
+        "fuente/confianza)."
+    )
+    st.caption(
+        f"**Sin monitoreo (gris):** {n_sin} ANP del histórico que no están en el "
+        "panel de monitoreo (las 20 ANP con 60 meses completos). No tienen "
+        "predicción ni alerta del modelo; se muestran solo para ubicarlas en el mapa."
     )
 
     st.markdown("---")
@@ -904,20 +904,23 @@ def vista_indicadores():
 # --------------------------------------------------------------------------- #
 def vista_confianza():
     _sub("Confianza y desempeño de los modelos",
-         "Qué tan fiables son las predicciones. Muestra las métricas de los dos "
-         "modelos y la matriz de confusión, evaluadas sobre 2023 (año que el "
-         "modelo no vio al entrenar).")
-    st.caption("Resultados sobre el conjunto de prueba de 2023 (año no visto en "
-               "el entrenamiento).")
+         "Qué tan fiables son las predicciones. Muestra las métricas oficiales de "
+         "los dos modelos sobre la prueba de 2023 y, aparte, una verificación "
+         "sobre los datos que estás viendo ahora.")
+    st.info(
+        "Las métricas de esta sección son la **evaluación oficial** del modelo "
+        "sobre el conjunto de prueba de 2023 (año no visto al entrenar). **No "
+        "cambian** si subes otro CSV. Más abajo, la matriz de confusión se "
+        "calcula sobre los datos cargados en ese momento y se muestra por separado."
+    )
 
     _tit("Frente 1 · Regresión (Random Forest) — pérdida de bosque",
          "Modelo que estima cuántas hectáreas se perderán. Se evalúa con el error "
-         "de predicción (MAE, RMSE) y el R² (qué tanto explica la variabilidad).")
-    mae_vivo = mean_absolute_error(
-        monitoreo["PERDIDA_OBSERVADA_HA"], monitoreo["PREDICCION_HA"])
+         "de predicción (MAE, RMSE) y el R² (qué tanto explica la variabilidad). "
+         "Valores de la evaluación oficial (prueba 2023).")
     f1m = (metricas or {}).get("F1_regresion", {})
     c1, c2, c3 = st.columns(3)
-    c1.metric("MAE", f"{f1m.get('MAE', mae_vivo):.2f} ha",
+    c1.metric("MAE", f"{f1m.get('MAE', float('nan')):.2f} ha",
               help="Error Absoluto Medio: en promedio, la predicción se desvía "
                    "esta cantidad de hectáreas respecto a lo observado. Menor = mejor.")
     c2.metric("RMSE", f"{f1m.get('RMSE', float('nan')):.2f} ha",
@@ -928,32 +931,38 @@ def vista_confianza():
                    "(0 a 1). Más cerca de 1 = mejor ajuste.")
 
     _tit("Frente 2 · Clasificación (CatBoost) — nivel de riesgo",
-         "Modelo que clasifica el riesgo en BAJO/MODERADO/ALTO/CRÍTICO. Se evalúa "
-         "con accuracy, exactitud balanceada, F1 macro y el recall de CRÍTICO.")
-    real = monitoreo["NIVEL_RIESGO"]
-    estimado = monitoreo["RIESGO_ESTIMADO"]
-    recall_critico = recall_score(real.eq("CRÍTICO"), estimado.eq("CRÍTICO"),
-                                  zero_division=0)
+         "Modelo que clasifica el riesgo en BAJO/MODERADO/ALTO/CRÍTICO. Valores de "
+         "la evaluación oficial (prueba 2023); no cambian al subir otro CSV.")
     f2m = (metricas or {}).get("F2_clasificacion", {})
-    c1, c2, c3, c4 = st.columns(4)
+    c1, c2, c3 = st.columns(3)
     c1.metric("Accuracy", f"{f2m.get('Accuracy', float('nan')):.1%}",
               help="Porcentaje de clasificaciones correctas sobre el total. Puede "
                    "engañar cuando las clases están desbalanceadas.")
     c2.metric("Exactitud balanceada",
-              f"{f2m.get('Balanced_Accuracy', balanced_accuracy_score(real, estimado)):.1%}",
+              f"{f2m.get('Balanced_Accuracy', float('nan')):.1%}",
               help="Promedio del acierto en cada clase por separado. Más justa que "
-                   "el accuracy cuando hay clases raras (como CRÍTICO).")
-    c3.metric("F1 macro",
-              f"{f2m.get('F1_Macro', f1_score(real, estimado, average='macro')):.1%}",
+                   "el accuracy cuando hay clases raras (como BAJO, la minoritaria).")
+    c3.metric("F1 macro", f"{f2m.get('F1_Macro', float('nan')):.1%}",
               help="Equilibrio entre precisión y recall promediado por clase. "
                    "Resume qué tan bien acierta en todas las clases por igual.")
-    c4.metric("Recall de CRÍTICO", f"{recall_critico:.1%}",
-              help="De todos los casos que de verdad eran CRÍTICO, qué porcentaje "
-                   "detectó el modelo. Clave para no dejar pasar lo más grave.")
 
-    _tit("Matriz de confusión (riesgo real vs. estimado)",
-         "Cada celda cuenta los casos: filas = riesgo real, columnas = riesgo "
-         "estimado. La diagonal son los aciertos; fuera de ella, las confusiones.")
+    _tit("Matriz de confusión · sobre los datos cargados ahora",
+         "Riesgo real vs. estimado calculado sobre los datos que estás viendo en "
+         "este momento (NO es la evaluación oficial de arriba). Con los datos de "
+         "ejemplo coincide con la prueba 2023; si subes otro CSV, reflejará ese "
+         "archivo, por eso puede diferir de las métricas oficiales.")
+    real = monitoreo["NIVEL_RIESGO"]
+    estimado = monitoreo["RIESGO_ESTIMADO"]
+    recall_critico = recall_score(real.eq("CRÍTICO"), estimado.eq("CRÍTICO"),
+                                  zero_division=0)
+    acc_vivo = float((real.values == estimado.values).mean())
+    cc1, cc2 = st.columns(2)
+    cc1.metric("Aciertos sobre estos datos", f"{acc_vivo:.1%}",
+               help="Porcentaje de registros (ANP-mes) cuyo riesgo estimado "
+                    "coincide con el real, en los datos cargados ahora.")
+    cc2.metric("Recall de CRÍTICO (datos cargados)", f"{recall_critico:.1%}",
+               help="De los casos CRÍTICO reales en los datos cargados, qué "
+                    "porcentaje detectó el modelo.")
     matriz = confusion_matrix(real, estimado, labels=D.ORDEN_RIESGO)
     fig = go.Figure(go.Heatmap(
         z=matriz, x=D.ORDEN_RIESGO, y=D.ORDEN_RIESGO, colorscale="Blues",
@@ -967,7 +976,7 @@ def vista_confianza():
                                showarrow=False,
                                font=dict(color="white" if valor > matriz.max() * 0.55
                                          else "#173D32"))
-    fig.update_layout(title="Matriz de confusión · CatBoost (Frente 2)",
+    fig.update_layout(title="Matriz de confusión · sobre los datos cargados",
                       xaxis_title="Riesgo estimado", yaxis_title="Riesgo real",
                       height=440)
     fig.update_yaxes(autorange="reversed")
@@ -979,8 +988,8 @@ def vista_confianza():
             "perderán el mes siguiente a partir de la deforestación reciente, "
             "la estacionalidad y las variables del entorno.\n"
             "- **Frente 2 (CatBoost + SMOTENC):** clasifica el nivel de riesgo "
-            "(BAJO/MODERADO/ALTO/CRÍTICO). SMOTENC equilibra la clase CRÍTICO, "
-            "minoritaria en los datos.\n"
+            "(BAJO/MODERADO/ALTO/CRÍTICO). SMOTENC equilibra las clases poco "
+            "frecuentes, en especial **BAJO** (la minoritaria, ~5.6%).\n"
             "- La validación es **temporal**: se entrena con 2019–2022 y se "
             "evalúa con 2023, para imitar el uso real (predecir el futuro)."
         )
@@ -1009,7 +1018,12 @@ def vista_datos():
         "Sube un CSV de monitoreo desde la **barra lateral**. El archivo se "
         "valida automáticamente antes de usarse."
     )
-    fuente = archivo_subido.name if archivo_subido is not None else "datos_dashboard.csv (ejemplo)"
+    if archivo_subido is not None:
+        fuente = f"archivo subido: {archivo_subido.name}"
+    elif fuente_monitoreo == "api":
+        fuente = "API · PostgreSQL en Railway (en vivo)"
+    else:
+        fuente = "datos_dashboard.csv (ejemplo local)"
     st.info(f"Fuente activa: **{fuente}** · {len(monitoreo)} registros · "
             f"{monitoreo['ANP_CODI'].nunique()} ANP.")
 
