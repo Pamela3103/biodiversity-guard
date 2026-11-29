@@ -1,6 +1,10 @@
 -- ============================================================
 -- BIODIVERSITY GUARD
 -- Row Level Security (RLS)
+--
+-- SOLO SUPABASE. En Railway NO se ejecuta este archivo: la base
+-- es privada y solo la consulta la API con su DATABASE_URL, por
+-- lo que RLS no aporta. Se conserva como referencia histórica.
 -- ============================================================
 
 -- Estado observado en el proyecto Supabase:

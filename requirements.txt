@@ -1,0 +1,17 @@
+# Dependencias para DESPLEGAR (servir) el proyecto en Railway.
+# Solo sirven la API y el dashboard ya entrenados: NO entrenan modelos.
+# El entrenamiento se hace en local con src/requirements.txt (pandas,
+# scikit-learn, catboost, imbalanced-learn), que NO se instala en Railway.
+
+# API (FastAPI)
+fastapi
+uvicorn[standard]
+sqlalchemy
+psycopg2-binary
+python-dotenv
+
+# Dashboard (Streamlit) y utilidades comunes
+streamlit
+plotly
+pandas
+scikit-learn

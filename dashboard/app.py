@@ -571,7 +571,7 @@ def vista_datos():
         st.caption("Aún no has subido archivos en esta sesión.")
     st.caption(
         "El guardado permanente y el historial entre sesiones requieren la base "
-        "de datos (PostgreSQL/Supabase), que el proyecto tiene diseñada pero no "
+        "de datos (PostgreSQL en Railway), que el proyecto tiene diseñada pero no "
         "conectada a este dashboard todavía."
     )
 
@@ -672,7 +672,7 @@ def vista_ayuda():
             "preprocesadores).\n"
             "- **Dashboard:** Streamlit + Plotly, lee `datos_dashboard.csv` y el "
             "dataset maestro.\n"
-            "- **API y base de datos:** FastAPI + PostgreSQL/Supabase (diseñadas; "
+            "- **API y base de datos:** FastAPI + PostgreSQL en Railway (diseñadas; "
             "integración pendiente de conexión)."
         )
 

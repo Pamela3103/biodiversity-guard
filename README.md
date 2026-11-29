@@ -37,7 +37,7 @@ biodiversity-guard/
 4. `04_Entrenamiento_Modelos_Finales.ipynb`: entrenamiento de los modelos finales
    (Random Forest para el Frente 1, CatBoost + SMOTENC para el Frente 2) y evaluación
    sobre el conjunto de prueba 2023.
-5. `05_Integracion_con_Supabase.ipynb`: migración de datos y consulta de la base.
+5. `05_Integracion_con_Railway.ipynb`: migración de datos y consulta de la base.
 
 El entrenamiento final también está disponible como script reproducible fuera de Colab:
 `python src/entrenar_modelos_finales.py` (dependencias en `src/requirements.txt`). Lee
@@ -82,7 +82,7 @@ streamlit run app.py
 
 ## API REST
 
-La API está en `api/` y utiliza FastAPI, SQLAlchemy y PostgreSQL en Supabase.
+La API está en `api/` y utiliza FastAPI, SQLAlchemy y PostgreSQL en Railway.
 
 ```bash
 cd api
@@ -101,9 +101,12 @@ uvicorn main:app --reload
 
 La documentación interactiva se encuentra en `/docs`.
 
-La API se desplegó originalmente en Render desde un repositorio
-independiente. Antes de modificar el repositorio o el servicio en Render,
-revisar su configuración de despliegue y variables de entorno.
+## Despliegue en Railway
+
+El proyecto se aloja en Railway (base de datos PostgreSQL, API y dashboard),
+sirviendo los modelos **ya entrenados**; Railway no entrena. Los pasos
+completos (crear la base, cargar datos con `src/cargar_bd.py`, y los comandos de
+arranque de cada servicio) están en [`DESPLIEGUE_RAILWAY.md`](DESPLIEGUE_RAILWAY.md).
 
 ## Base de datos
 
@@ -111,12 +114,12 @@ La carpeta `database/` contiene:
 
 - `schema.sql`: creación de tablas y relaciones.
 - `views.sql`: creación de `vista_alertas_dashboard`.
-- `policies.sql`: estado y habilitación de RLS.
+- `policies.sql`: RLS; **solo aplica a Supabase**, no se usa en Railway.
 - `README.md`: descripción de la base de datos.
 
-Para una instancia nueva, revisar y ejecutar los scripts en el orden
-indicado en `database/README.md`. No ejecutar scripts de creación sobre
-la base de producción sin respaldo y revisión.
+Para una instancia nueva en Railway: ejecutar `schema.sql` y `views.sql`, y
+cargar los datos con `python src/cargar_bd.py` (ver `DESPLIEGUE_RAILWAY.md`).
+No ejecutar scripts de creación sobre una base con datos sin respaldo.
 
 ## Datos y modelos
 
@@ -140,6 +143,6 @@ El CSV de predicciones y los artefactos de `models/final/` se regeneran con
 - No publicar contraseñas, tokens, `service_role keys` ni cadenas
   de conexión privadas.
 - Configurar `DATABASE_URL` en variables de entorno (localmente mediante
-  `.env`, y en Render mediante Environment Variables).
+  `.env`, y en Railway mediante Variables del servicio).
 - Si una credencial real fue publicada previamente, rotarla en el
   proveedor y actualizar los entornos que la utilizan.

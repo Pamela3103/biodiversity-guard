@@ -2,7 +2,7 @@
 
 ## 1. Descripción
 
-Biodiversity Guard utiliza PostgreSQL alojado en Supabase para
+Biodiversity Guard utiliza PostgreSQL alojado en Railway para
 almacenar información de las Áreas Naturales Protegidas (ANP),
 datos históricos, variables preparadas para los modelos y
 predicciones de los dos frentes de Machine Learning.
@@ -56,11 +56,13 @@ La vista es consultada por el endpoint:
 
 ## 5. Orden de ejecución
 
-En una base de datos nueva, ejecutar los scripts en este orden:
+En una base de datos nueva (Railway), ejecutar los scripts en este orden:
 
 1. `schema.sql`
 2. `views.sql`
-3. `policies.sql`
+
+`policies.sql` (RLS) es **específico de Supabase** y **no se usa en Railway**:
+allí solo la API se conecta con credenciales plenas, sin roles `anon`.
 
 Los scripts deben ejecutarse en una base PostgreSQL vacía o
 después de revisar los objetos existentes. No ejecutar
@@ -69,12 +71,10 @@ de seguridad y una revisión previa.
 
 ## 6. Seguridad y Row Level Security
 
-En el proyecto Supabase consultado, RLS está habilitado en
-las seis tablas. La consulta a `pg_policies` no encontró
-políticas definidas en el esquema `public`.
-
-Este repositorio documenta ese estado, pero no crea políticas
-para los roles `anon` o `authenticated`.
+`policies.sql` documenta el estado heredado de Supabase (RLS habilitado en las
+seis tablas, sin políticas para `anon`/`authenticated`). **En Railway no se
+aplica:** la base es privada y solo la consulta la API con su `DATABASE_URL`, por
+lo que RLS no aporta y se omite.
 
 La conexión de la API debe configurarse mediante una variable
 de entorno `DATABASE_URL`. No publicar contraseñas, tokens,
@@ -87,7 +87,7 @@ que correspondan a la arquitectura de seguridad.
 ## 7. Relación con otros componentes
 
 - **Notebooks:** preparan los datos y generan las predicciones.
-- **Supabase:** almacena los datos históricos, features y predicciones.
+- **PostgreSQL en Railway:** almacena los datos históricos, features y predicciones.
 - **FastAPI:** expone endpoints para consultar la información.
 - **Dashboard:** actualmente utiliza un CSV local en su versión
   preliminar; la integración con FastAPI queda como trabajo futuro.

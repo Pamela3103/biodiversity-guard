@@ -10,7 +10,7 @@ load_dotenv()
 
 app = FastAPI(
     title="BIODIVERSITY-GUARD-Predict API",
-    description="API REST para conectar la Base de Datos PostgreSQL (Supabase) con los Modelos de IA y el Dashboard de Monitoreo.",
+    description="API REST para conectar la Base de Datos PostgreSQL (Railway) con los Modelos de IA y el Dashboard de Monitoreo.",
     version="1.0.0"
 )
 
@@ -29,7 +29,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# La URL de conexión se configura en el entorno (Render o archivo .env local).
+# La URL de conexión se configura en el entorno (Railway inyecta DATABASE_URL,
+# o un archivo .env en local).
 DATABASE_URL = os.getenv("DATABASE_URL")
 if not DATABASE_URL:
     raise RuntimeError(
@@ -41,14 +42,14 @@ engine = create_engine(DATABASE_URL, pool_pre_ping=True)
 
 @app.get("/", tags=["Estado del Sistema"])
 def verificar_estado():
-    """Verifica la conexión activa entre la API y PostgreSQL en Supabase."""
+    """Verifica la conexión activa entre la API y PostgreSQL en Railway."""
     try:
         with engine.connect() as conn:
             conn.execute(text("SELECT 1"))
         return {
             "estado": "activo",
             "servicio": "BIODIVERSITY-GUARD-Predict API",
-            "base_de_datos": "Conectada a Supabase (PostgreSQL)"
+            "base_de_datos": "Conectada a Railway (PostgreSQL)"
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error de conexión a BD: {str(e)}")

@@ -168,28 +168,32 @@ objetivo operativo prioritario.
 **Arquitectura del pipeline de datos.**
 `data/raw` → preparación y feature engineering (`notebooks` / `src`) → modelos
 finales (`models/final`) → predicciones (`data/predictions`) → **base de datos común
-PostgreSQL (Supabase)** → **API REST (FastAPI, `api/main.py`)** → **Dashboard
-(Streamlit, `dashboard/app.py`)**.
+PostgreSQL (Railway)** → **API REST (FastAPI, `api/main.py`)** → **Dashboard
+(Streamlit, `dashboard/app.py`)**. El despliegue en Railway sirve el proyecto ya
+entrenado (ver `DESPLIEGUE_RAILWAY.md`); el entrenamiento se hace en local.
 
 - **Base de datos:** esquema en `database/` (6 tablas: `anp`, `datos_historicos`,
   `datos_frente1`, `datos_frente2`, `predicciones_frente1`, `predicciones_frente2`)
   + vista `vista_alertas_dashboard`. Migración en
-  `notebooks/05_Integracion_con_Supabase.ipynb`.
+  `notebooks/05_Integracion_con_Railway.ipynb` (o `python src/cargar_bd.py`).
 - **API REST:** expone catálogo, históricos, *feature store* y predicciones de ambos
   frentes, y un endpoint consolidado de alertas.
 - **Reproducibilidad:** `python src/entrenar_modelos_finales.py` regenera modelos y
   predicciones desde los datos locales (sin depender de Google Colab).
 
-**Dashboard de visualización.** Herramienta en Streamlit con alertas priorizadas,
-detalle por ANP y desempeño de modelos. Incluye carga de archivos desde la interfaz
-(barra lateral) para evaluar nuevos datos.
+**Dashboard de visualización.** Herramienta en Streamlit organizada en **ocho
+secciones** (Inicio, Mapa y monitoreo, ¿Qué hacer?, Indicadores, Confianza del
+modelo, Datos y carga, Reportes, Ayuda), con mapa geográfico de las ANP por nivel
+de riesgo y carga de archivos desde la interfaz (barra lateral) para evaluar
+nuevos datos. Consume las predicciones de los modelos finales.
 
 > ⚠️ COMPLETAR: insertar **capturas** del dashboard en funcionamiento. Pendiente
 > técnico declarado: el dashboard aún lee un CSV estático; conectar su consumo a la
 > API para evidenciar el flujo end-to-end completo.
 
 > ⚠️ COMPLETAR: evidencia de la **conexión a la base de datos común** (capturas de
-> Supabase con las tablas pobladas / conteos de filas tras ejecutar el notebook 05).
+> la base en Railway con las tablas pobladas / conteos de filas tras ejecutar
+> `src/cargar_bd.py` o el notebook 05).
 
 ---
 
