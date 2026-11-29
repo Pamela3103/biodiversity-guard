@@ -1,0 +1,13 @@
+# Tema de marca de Biodiversity Guard (verde bosque).
+# Streamlit lo lee desde la raíz del repo (CWD al correr `streamlit run dashboard/app.py`).
+[theme]
+base = "light"
+primaryColor = "#1E6E4F"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#EEF4F0"
+textColor = "#1C2B24"
+font = "sans serif"
+
+[client]
+toolbarMode = "minimal"
+showErrorDetails = false

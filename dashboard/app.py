@@ -30,7 +30,57 @@ from sklearn.metrics import (
 
 import datos as D
 
-st.set_page_config(page_title="Biodiversity Guard", layout="wide")
+st.set_page_config(
+    page_title="Biodiversity Guard",
+    page_icon="🌳",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
+
+# --------------------------------------------------------------------------- #
+# Estilo (UX/UI): quita el chrome por defecto de Streamlit, aplica tipografía  #
+# de marca y convierte las métricas en tarjetas. Solo presentación.           #
+# --------------------------------------------------------------------------- #
+st.markdown(
+    """
+    <style>
+      /* Ocultar menú, botón Deploy y pie "Made with Streamlit" */
+      #MainMenu {visibility: hidden;}
+      [data-testid="stToolbar"] {display: none;}
+      [data-testid="stDecoration"] {display: none;}
+      footer {display: none;}
+      header[data-testid="stHeader"] {background: transparent;}
+
+      /* Ancho y aire del contenido */
+      .block-container {padding-top: 2.2rem; padding-bottom: 3rem; max-width: 1200px;}
+
+      /* Encabezados de marca */
+      h1, h2, h3 {color: #173D32; letter-spacing: -0.01em;}
+      h2 {border-bottom: 2px solid #E2ECE6; padding-bottom: 0.35rem; margin-top: 1.1rem;}
+
+      /* KPIs como tarjetas */
+      [data-testid="stMetric"] {
+        background: #FFFFFF; border: 1px solid #E2ECE6; border-radius: 14px;
+        padding: 1rem 1.1rem; box-shadow: 0 1px 3px rgba(23, 61, 50, 0.06);
+      }
+      [data-testid="stMetricLabel"] {color: #5B6B63; font-weight: 600;}
+      [data-testid="stMetricValue"] {color: #173D32;}
+
+      /* Pestañas: acento verde en la activa */
+      [data-testid="stTabs"] button[aria-selected="true"] {
+        color: #1E6E4F; border-bottom-color: #1E6E4F;
+      }
+
+      /* Sidebar y controles */
+      [data-testid="stSidebar"] {border-right: 1px solid #E2ECE6;}
+      .stButton > button, .stDownloadButton > button {border-radius: 10px; font-weight: 600;}
+
+      /* Tablas más limpias */
+      [data-testid="stDataFrame"] {border: 1px solid #E2ECE6; border-radius: 10px;}
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
 
 REPO = Path(__file__).resolve().parents[1]
 RUTA_MONITOREO = Path(__file__).with_name("datos_dashboard.csv")
