@@ -35,7 +35,6 @@ import datos as D
 
 st.set_page_config(
     page_title="Biodiversity Guard",
-    page_icon="🌳",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -231,9 +230,9 @@ except (OSError, ValueError) as error:
 if fuente_monitoreo == "subido":
     st.sidebar.success(f"Usando archivo subido: {archivo_subido.name}")
 elif fuente_monitoreo == "api":
-    st.sidebar.success("🟢 Datos en vivo · API + PostgreSQL (Railway)")
+    st.sidebar.success("Datos en vivo · API + PostgreSQL (Railway)")
 else:
-    st.sidebar.info("📄 Datos locales (CSV del repositorio)")
+    st.sidebar.info("Datos locales (CSV del repositorio)")
 
 # Maestro histórico: también desde la API si está disponible, con respaldo CSV.
 try:
@@ -325,15 +324,19 @@ def _tit(texto, tip):
 
 
 def _check(ok, titulo, detalle, tip=None):
-    """Fila de verificación con estado (✓/✗), valor real y globo opcional."""
-    icono = "✅" if ok else "❌"
+    """Fila de verificación con estado (punto verde/rojo), valor real y globo."""
     color = "#1E6E4F" if ok else "#9B263B"
+    estado = "OK" if ok else "REVISAR"
     tipspan = (f'<span class="bgtip" data-tip="{_html.escape(tip, quote=True)}">i</span>'
                if tip else "")
     st.markdown(
-        '<div style="display:flex;align-items:center;gap:.5rem;padding:.4rem 0;'
+        '<div style="display:flex;align-items:center;gap:.55rem;padding:.4rem 0;'
         'border-bottom:1px solid #EEF4F0;flex-wrap:wrap;">'
-        f'<span style="font-size:1.05rem;">{icono}</span>'
+        f'<span style="width:.7rem;height:.7rem;border-radius:50%;background:{color};'
+        'display:inline-block;flex:0 0 auto;"></span>'
+        f'<span style="font-size:.68rem;font-weight:700;letter-spacing:.03em;'
+        f'color:{color};border:1px solid {color};border-radius:6px;'
+        f'padding:.05rem .35rem;">{estado}</span>'
         f'<span style="font-weight:600;color:{color};">{_html.escape(titulo)}</span>'
         f'<span style="color:#5B6B63;">— {_html.escape(str(detalle))}</span>'
         f'{tipspan}</div>',
