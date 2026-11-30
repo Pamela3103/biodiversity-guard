@@ -5,7 +5,7 @@ aislada. Dos fuentes reales:
 
 - Monitoreo 2023 (datos_dashboard.csv o un CSV subido): predicciones de los
   modelos finales, umbral por ANP y banderas de alerta.
-- Histórico maestro (data/raw/Master_Dataset_ANP_Final_ML.csv): 2019–2023 con
+- Histórico maestro (data/raw/Master_Dataset_ANP_Final_ML.csv): 2019-2023 con
   deforestación, actividades ilegales y variables ambientales.
 """
 from io import BytesIO
@@ -162,7 +162,7 @@ def kpis_inicio(maestro, monitoreo):
         "anp_monitoreadas": anp_monitoreadas,
         "anp_total_maestro": maestro["ANP_CODI"].nunique(),
         "defo_historica_ha": defo_historica,
-        "anios": f"{int(maestro['ANIO'].min())}–{int(maestro['ANIO'].max())}",
+        "anios": f"{int(maestro['ANIO'].min())}-{int(maestro['ANIO'].max())}",
         "ultimo_mes": ultimo_mes,
         "prediccion_proximo_ha": prediccion_proximo,
         "anp_criticas": anp_criticas,

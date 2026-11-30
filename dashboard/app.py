@@ -1,13 +1,13 @@
-"""Biodiversity Guard — Dashboard de monitoreo y predicción de deforestación.
+"""Biodiversity Guard - Dashboard de monitoreo y predicción de deforestación.
 
-Ocho secciones (estructura del Hito 4):
-  01 Inicio · 02 Mapa y monitoreo · 03 ¿Qué hacer? · 04 Indicadores
-  05 Confianza del modelo · 06 Datos y carga · 07 Reportes · 08 Ayuda
+Nueve secciones (estructura del Hito 4):
+  01 Inicio - 02 Mapa y monitoreo - 03 ¿Qué hacer? - 04 Indicadores
+  05 Confianza del modelo - 06 Datos y carga - 07 Reportes - 08 Ayuda
 
 Datos 100% reales:
   - Monitoreo 2023 (datos_dashboard.csv o CSV subido): predicciones de los
     modelos finales (Random Forest F1 y CatBoost F2) y alertas.
-  - Histórico maestro (data/raw): 2019–2023, deforestación, actividades
+  - Histórico maestro (data/raw): 2019-2023, deforestación, actividades
     ilegales y variables ambientales.
   - Métricas finales (models/final/metricas_finales.json).
   - Coordenadas de las ANP (coordenadas_anp.csv, con fuente y confianza).
@@ -45,7 +45,7 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-      /* Ocultar SOLO menú, botón Deploy, status y pie — nunca el control del sidebar */
+      /* Ocultar SOLO menú, botón Deploy, status y pie - nunca el control del sidebar */
       #MainMenu {visibility: hidden;}
       [data-testid="stAppDeployButton"] {display: none;}
       [data-testid="stStatusWidget"] {display: none;}
@@ -185,7 +185,7 @@ API_URL = os.getenv("API_URL", "").rstrip("/")
 # Sin ttl: la respuesta se cachea hasta el próximo despliegue (que es cuando los
 # datos pueden cambiar), así que entrar al tablero es instantáneo tras la primera
 # carga. El spinner solo aparece en esa primera carga en frío.
-@st.cache_data(show_spinner="Cargando datos en vivo…")
+@st.cache_data(show_spinner="Cargando datos en vivo...")
 def _api_csv(endpoint):
     """Trae un endpoint JSON de la API y lo devuelve como bytes CSV, compatibles
     con los parsers D.cargar_*. Lanza excepción si la API no responde."""
@@ -226,7 +226,7 @@ _opcion_ventana = st.sidebar.selectbox(
     index=0,
     help=(
         "Con cuánta historia se calcula el umbral de alerta de cada ANP. "
-        "'Todo el histórico' usa 2019–2022 y reproduce los umbrales validados; "
+        "'Todo el histórico' usa 2019-2022 y reproduce los umbrales validados; "
         "una ventana móvil recalcula con los meses más recientes y se adapta a "
         "cambios nuevos."
     ),
@@ -259,7 +259,7 @@ except (OSError, ValueError) as error:
 if fuente_monitoreo == "subido":
     st.sidebar.success(f"Usando archivo subido: {archivo_subido.name}")
 elif fuente_monitoreo == "api":
-    st.sidebar.success("Datos en vivo · API + PostgreSQL (Railway)")
+    st.sidebar.success("Datos en vivo - API + PostgreSQL (Railway)")
 else:
     st.sidebar.info("Datos locales (CSV del repositorio)")
 
@@ -332,20 +332,20 @@ meses_disponibles = [
 ]
 
 SECCIONES = [
-    "01 · Inicio",
-    "02 · Mapa y monitoreo",
-    "03 · ¿Qué hacer?",
-    "04 · Indicadores",
-    "05 · Confianza del modelo",
-    "06 · Datos y carga",
-    "07 · Reportes",
-    "08 · Ayuda y detalle técnico",
-    "09 · Estado del sistema",
+    "01 - Inicio",
+    "02 - Mapa y monitoreo",
+    "03 - ¿Qué hacer?",
+    "04 - Indicadores",
+    "05 - Confianza del modelo",
+    "06 - Datos y carga",
+    "07 - Reportes",
+    "08 - Ayuda y detalle técnico",
+    "09 - Estado del sistema",
 ]
 st.sidebar.header("Secciones")
 seccion = st.sidebar.radio(
     "Ir a", SECCIONES, label_visibility="collapsed",
-    help="Navega entre las 8 secciones del tablero. Cada una abre una vista distinta.",
+    help="Navega entre las 9 secciones del tablero. Cada una abre una vista distinta.",
 )
 
 st.markdown(
@@ -354,7 +354,7 @@ st.markdown(
                 padding:1.2rem 1.5rem;margin-bottom:1rem;">
         <div style="font-size:0.85rem;color:#D4E9DF;">
             MONITOREO Y PREDICCIÓN DE DEFORESTACIÓN EN ÁREAS NATURALES
-            PROTEGIDAS · PERÚ
+            PROTEGIDAS - PERÚ
         </div>
         <div style="font-size:2rem;font-weight:700;">Biodiversity Guard</div>
     </div>
@@ -404,7 +404,7 @@ def _check(ok, titulo, detalle, tip=None):
         f'color:#FFFFFF;background:{color};border-radius:999px;padding:.14rem .55rem;'
         f'flex:0 0 auto;">{estado}</span>'
         f'<span style="font-weight:600;color:#173D32;">{_html.escape(titulo)}</span>'
-        f'<span style="color:#5B6B63;">— {_html.escape(str(detalle))}</span>'
+        f'<span style="color:#5B6B63;">- {_html.escape(str(detalle))}</span>'
         f'{tipspan}</div>',
         unsafe_allow_html=True,
     )
@@ -439,7 +439,7 @@ def historial_anp(codigo):
             mode="markers", name=etiqueta,
             marker=dict(color=D.COLORES[etiqueta], size=12, symbol="diamond",
                         line=dict(color="white", width=1)),
-            hovertemplate="%{x|%m/%Y} · Pérdida prevista: %{y:.2f} ha"
+            hovertemplate="%{x|%m/%Y} - Pérdida prevista: %{y:.2f} ha"
                           "<extra>%{fullData.name}</extra>",
         ))
     fig.update_layout(
@@ -452,7 +452,7 @@ def historial_anp(codigo):
 
 
 # --------------------------------------------------------------------------- #
-# 01 · INICIO                                                                   #
+# 01 - INICIO                                                                   #
 # --------------------------------------------------------------------------- #
 def _fig_limpia(fig, height=340):
     """Estilo consistente y sobrio para todos los gráficos (menos 'notebook')."""
@@ -481,7 +481,7 @@ def vista_inicio():
     mes_txt = D.mes_legible(k["ultimo_mes"])
 
     st.caption(
-        f"Las cifras del “último mes” corresponden al mes más reciente de los "
+        f"Las cifras del 'último mes' corresponden al mes más reciente de los "
         f"datos cargados (ahora **{mes_txt}**); se actualizan solas cuando se "
         f"ingresan datos de un mes posterior."
     )
@@ -493,7 +493,7 @@ def vista_inicio():
               f"{k['defo_historica_ha']:,.0f} ha",
               help="Hectáreas deforestadas acumuladas en todo el periodo histórico "
                    "disponible (suma de todas las ANP).")
-    c3.metric("Pérdida prevista · último mes",
+    c3.metric("Pérdida prevista - último mes",
               f"{k['prediccion_proximo_ha']:,.1f} ha",
               help=f"Suma de la predicción del Frente 1 para el último mes "
                    f"disponible ({mes_txt}).")
@@ -542,7 +542,7 @@ def vista_inicio():
             st.info("Dataset maestro no disponible.")
 
     # --- Alertas generadas (debajo de los gráficos) -------------------------
-    _tit("Alertas generadas · último mes",
+    _tit("Alertas generadas - último mes",
          "Qué atender primero. A la izquierda, las ANP cuya pérdida prevista "
          "supera su umbral (Frente 1). A la derecha, las ANP con riesgo crítico o "
          "alto (Frente 2). El plan de acción detallado está en «¿Qué hacer?».")
@@ -557,7 +557,7 @@ def vista_inicio():
 
     col_a, col_b = st.columns(2)
     with col_a:
-        st.markdown(f"**Pérdida prevista sobre el umbral · {len(sobre_umbral)} ANP**")
+        st.markdown(f"**Pérdida prevista sobre el umbral - {len(sobre_umbral)} ANP**")
         if sobre_umbral.empty:
             st.success("Ninguna ANP supera su umbral este mes.")
         else:
@@ -568,7 +568,7 @@ def vista_inicio():
     with col_b:
         n_crit = int(riesgo_ca["RIESGO_ESTIMADO"].eq("CRÍTICO").sum())
         n_alto = int(riesgo_ca["RIESGO_ESTIMADO"].eq("ALTO").sum())
-        st.markdown(f"**Riesgo crítico o alto · {n_crit} crítico(s), {n_alto} alto(s)**")
+        st.markdown(f"**Riesgo crítico o alto - {n_crit} crítico(s), {n_alto} alto(s)**")
         if riesgo_ca.empty:
             st.success("Ninguna ANP en riesgo crítico o alto este mes.")
         else:
@@ -583,7 +583,7 @@ def vista_inicio():
 
 
 # --------------------------------------------------------------------------- #
-# 02 · MAPA Y MONITOREO                                                         #
+# 02 - MAPA Y MONITOREO                                                         #
 # --------------------------------------------------------------------------- #
 def vista_mapa():
     _sub("Mapa de las ANP por nivel de riesgo",
@@ -665,11 +665,11 @@ def vista_mapa():
 
 
 # --------------------------------------------------------------------------- #
-# 03 · ¿QUÉ HACER?                                                             #
+# 03 - ¿QUÉ HACER?                                                             #
 # --------------------------------------------------------------------------- #
 def vista_que_hacer():
     ultimo_mes = monitoreo["MES_EVALUADO"].max()
-    _sub("Prioridades de atención · último mes disponible",
+    _sub("Prioridades de atención - último mes disponible",
          "Qué ANP atender primero y qué acción tomar según la alerta: riesgo "
          "crítico, doble señal y el ranking de pérdida prevista. Se actualiza con "
          "el último mes de datos cargado.")
@@ -724,7 +724,7 @@ def vista_que_hacer():
         {"Nivel": "Sin alerta",
          "Cuándo aplica": "Sin riesgo crítico/alto ni exceso sobre el umbral",
          "Qué hacer": "Sin acción especial; continuar el monitoreo regular",
-         "Quién": "—",
+         "Quién": "-",
          "ANP ahora": max(n_sin, 0)},
     ])
     st.dataframe(acciones, hide_index=True, width="stretch")
@@ -759,7 +759,7 @@ def vista_que_hacer():
                 msg = (f"Pérdida prevista sobre el umbral (+{fila.EXCESO_HA:.1f} ha). "
                        "Revisar causas probables y anticipar control.")
                 caja = st.info
-            caja(f"**{fila.ANP} ({fila.ANP_CODI})** · {msg}")
+            caja(f"**{fila.ANP} ({fila.ANP_CODI})** - {msg}")
 
     _tit("Ranking de pérdida prevista",
          "ANP ordenadas por hectáreas que se prevé perder este mes. La marca "
@@ -805,10 +805,10 @@ def vista_que_hacer():
 
 
 # --------------------------------------------------------------------------- #
-# 04 · INDICADORES                                                             #
+# 04 - INDICADORES                                                             #
 # --------------------------------------------------------------------------- #
 def vista_indicadores():
-    _sub("Indicadores históricos (2019–2023)",
+    _sub("Indicadores históricos (2019-2023)",
          "Exploración del histórico: evolución de la deforestación, actividades "
          "ilegales, variables ambientales y comparación entre ANP. Usa el filtro "
          "para acotar a una o varias ANP.")
@@ -864,7 +864,7 @@ def vista_indicadores():
         fig.update_layout(height=420, legend=dict(orientation="h", y=1.08))
         st.plotly_chart(fig, width="stretch")
         totales = datos[cols].sum().rename(index=D.ACTIVIDADES)
-        st.caption("Totales del periodo filtrado (ha): " + " · ".join(
+        st.caption("Totales del periodo filtrado (ha): " + " - ".join(
             f"{k}: {v:,.0f}" for k, v in totales.items()))
 
     with t3:
@@ -900,7 +900,7 @@ def vista_indicadores():
 
 
 # --------------------------------------------------------------------------- #
-# 05 · CONFIANZA DEL MODELO                                                    #
+# 05 - CONFIANZA DEL MODELO                                                    #
 # --------------------------------------------------------------------------- #
 def vista_confianza():
     _sub("Confianza y desempeño de los modelos",
@@ -914,7 +914,7 @@ def vista_confianza():
         "calcula sobre los datos cargados en ese momento y se muestra por separado."
     )
 
-    _tit("Frente 1 · Regresión (Random Forest) — pérdida de bosque",
+    _tit("Frente 1 - Regresión (Random Forest) - pérdida de bosque",
          "Modelo que estima cuántas hectáreas se perderán. Se evalúa con el error "
          "de predicción (MAE, RMSE) y el R² (qué tanto explica la variabilidad). "
          "Valores de la evaluación oficial (prueba 2023).")
@@ -930,7 +930,7 @@ def vista_confianza():
               help="Proporción de la variabilidad que el modelo logra explicar "
                    "(0 a 1). Más cerca de 1 = mejor ajuste.")
 
-    _tit("Frente 2 · Clasificación (CatBoost) — nivel de riesgo",
+    _tit("Frente 2 - Clasificación (CatBoost) - nivel de riesgo",
          "Modelo que clasifica el riesgo en BAJO/MODERADO/ALTO/CRÍTICO. Valores de "
          "la evaluación oficial (prueba 2023); no cambian al subir otro CSV.")
     f2m = (metricas or {}).get("F2_clasificacion", {})
@@ -946,7 +946,7 @@ def vista_confianza():
               help="Equilibrio entre precisión y recall promediado por clase. "
                    "Resume qué tan bien acierta en todas las clases por igual.")
 
-    _tit("Matriz de confusión · sobre los datos cargados ahora",
+    _tit("Matriz de confusión - sobre los datos cargados ahora",
          "Riesgo real vs. estimado calculado sobre los datos que estás viendo en "
          "este momento (NO es la evaluación oficial de arriba). Con los datos de "
          "ejemplo coincide con la prueba 2023; si subes otro CSV, reflejará ese "
@@ -976,7 +976,7 @@ def vista_confianza():
                                showarrow=False,
                                font=dict(color="white" if valor > matriz.max() * 0.55
                                          else "#173D32"))
-    fig.update_layout(title="Matriz de confusión · sobre los datos cargados",
+    fig.update_layout(title="Matriz de confusión - sobre los datos cargados",
                       xaxis_title="Riesgo estimado", yaxis_title="Riesgo real",
                       height=440)
     fig.update_yaxes(autorange="reversed")
@@ -990,7 +990,7 @@ def vista_confianza():
             "- **Frente 2 (CatBoost + SMOTENC):** clasifica el nivel de riesgo "
             "(BAJO/MODERADO/ALTO/CRÍTICO). SMOTENC equilibra las clases poco "
             "frecuentes, en especial **BAJO** (la minoritaria, ~5.6%).\n"
-            "- La validación es **temporal**: se entrena con 2019–2022 y se "
+            "- La validación es **temporal**: se entrena con 2019-2022 y se "
             "evalúa con 2023, para imitar el uso real (predecir el futuro)."
         )
     with st.expander("Limitaciones"):
@@ -1007,7 +1007,7 @@ def vista_confianza():
 
 
 # --------------------------------------------------------------------------- #
-# 06 · DATOS Y CARGA                                                           #
+# 06 - DATOS Y CARGA                                                           #
 # --------------------------------------------------------------------------- #
 def vista_datos():
     _sub("Datos y carga",
@@ -1021,10 +1021,10 @@ def vista_datos():
     if archivo_subido is not None:
         fuente = f"archivo subido: {archivo_subido.name}"
     elif fuente_monitoreo == "api":
-        fuente = "API · PostgreSQL en Railway (en vivo)"
+        fuente = "API - PostgreSQL en Railway (en vivo)"
     else:
         fuente = "datos_dashboard.csv (ejemplo local)"
-    st.info(f"Fuente activa: **{fuente}** · {len(monitoreo)} registros · "
+    st.info(f"Fuente activa: **{fuente}** - {len(monitoreo)} registros - "
             f"{monitoreo['ANP_CODI'].nunique()} ANP.")
 
     # --- Plantilla / modelo de archivo a subir ------------------------------
@@ -1134,7 +1134,7 @@ def vista_datos():
 
 
 # --------------------------------------------------------------------------- #
-# 07 · REPORTES                                                               #
+# 07 - REPORTES                                                               #
 # --------------------------------------------------------------------------- #
 def vista_reportes():
     _sub("Reportes y exportación",
@@ -1208,7 +1208,7 @@ def vista_reportes():
 
 
 # --------------------------------------------------------------------------- #
-# 08 · AYUDA Y DETALLE TÉCNICO                                                 #
+# 08 - AYUDA Y DETALLE TÉCNICO                                                 #
 # --------------------------------------------------------------------------- #
 def vista_ayuda():
     _sub("Ayuda y detalle técnico",
@@ -1245,7 +1245,7 @@ def vista_ayuda():
 
     with st.expander("Arquitectura y fuentes de datos"):
         st.markdown(
-            "- **Datos:** dataset mensual de 31 ANP (2019–2023) con "
+            "- **Datos:** dataset mensual de 31 ANP (2019-2023) con "
             "deforestación, actividades ilegales y variables ambientales.\n"
             "- **Modelos:** `models/final/` (Random Forest y CatBoost + "
             "preprocesadores).\n"
@@ -1260,11 +1260,11 @@ def vista_ayuda():
             f1m = metricas.get("F1_regresion", {})
             f2m = metricas.get("F2_clasificacion", {})
             tabla = pd.DataFrame([
-                {"Frente": "F1 · Regresión", "Modelo": f1m.get("modelo", "Random Forest"),
-                 "Métrica principal": f"MAE {f1m.get('MAE', float('nan')):.2f} ha · "
+                {"Frente": "F1 - Regresión", "Modelo": f1m.get("modelo", "Random Forest"),
+                 "Métrica principal": f"MAE {f1m.get('MAE', float('nan')):.2f} ha - "
                                       f"R² {f1m.get('R2', float('nan')):.2f}"},
-                {"Frente": "F2 · Clasificación", "Modelo": f2m.get("modelo", "CatBoost"),
-                 "Métrica principal": f"Accuracy {f2m.get('Accuracy', float('nan')):.1%} · "
+                {"Frente": "F2 - Clasificación", "Modelo": f2m.get("modelo", "CatBoost"),
+                 "Métrica principal": f"Accuracy {f2m.get('Accuracy', float('nan')):.1%} - "
                                       f"F1 macro {f2m.get('F1_Macro', float('nan')):.1%}"},
             ])
             st.dataframe(tabla, hide_index=True, width="stretch")
@@ -1273,7 +1273,7 @@ def vista_ayuda():
 
 
 # --------------------------------------------------------------------------- #
-# 09 · ESTADO DEL SISTEMA                                                       #
+# 09 - ESTADO DEL SISTEMA                                                       #
 # --------------------------------------------------------------------------- #
 def vista_estado():
     _sub("Estado del sistema",
@@ -1302,7 +1302,7 @@ def vista_estado():
             api_ok = salud.get("estado") == "activo"
             db_ok = "Conectada" in salud.get("base_de_datos", "")
             chk(api_ok, "API respondiendo",
-                f"{salud.get('servicio', 'API')} · {latencia:.0f} ms",
+                f"{salud.get('servicio', 'API')} - {latencia:.0f} ms",
                 "La API FastAPI respondió correctamente a la petición de estado.")
             chk(db_ok, "Base de datos conectada",
                 salud.get("base_de_datos", ""),
@@ -1377,7 +1377,7 @@ def vista_estado():
         "Todos los tipos de alerta son reconocidos.")
     chk(umbral_recalculado,
         "Umbral recalculado en vivo",
-        f"p75 por ANP y temporada · histórico: {_opcion_ventana}"
+        f"p75 por ANP y temporada - histórico: {_opcion_ventana}"
         if umbral_recalculado else "se usó el umbral del archivo (sin histórico)",
         "El umbral se recalcula desde el histórico con src/calcular_umbrales.py; "
         "no es un valor fijo del CSV.")
@@ -1399,12 +1399,12 @@ def vista_estado():
         f2m = metricas.get("F2_clasificacion", {})
         chk(True, "Métricas de modelos cargadas", "metricas_finales.json",
             "El archivo con el desempeño final de los modelos se leyó bien.")
-        chk(True, f"Frente 1 · {f1m.get('modelo', 'Random Forest')}",
-            f"MAE {f1m.get('MAE', float('nan')):.2f} ha · "
+        chk(True, f"Frente 1 - {f1m.get('modelo', 'Random Forest')}",
+            f"MAE {f1m.get('MAE', float('nan')):.2f} ha - "
             f"R² {f1m.get('R2', float('nan')):.2f}",
             "Modelo de regresión de pérdida de bosque.")
-        chk(True, f"Frente 2 · {f2m.get('modelo', 'CatBoost')}",
-            f"Accuracy {f2m.get('Accuracy', float('nan')):.1%} · "
+        chk(True, f"Frente 2 - {f2m.get('modelo', 'CatBoost')}",
+            f"Accuracy {f2m.get('Accuracy', float('nan')):.1%} - "
             f"F1 macro {f2m.get('F1_Macro', float('nan')):.1%}",
             "Modelo de clasificación de nivel de riesgo.")
     else:
@@ -1422,7 +1422,7 @@ def vista_estado():
             f"{len(coords)} ANP georreferenciadas",
             "El archivo coordenadas_anp.csv se leyó correctamente.")
         chk(dentro, "Dentro del territorio peruano",
-            "todas dentro del recuadro de Perú (lat −19…1, lon −82…−68)",
+            "todas dentro del recuadro de Perú (lat −19...1, lon −82...−68)",
             "Ninguna coordenada cae fuera del Perú.")
     else:
         chk(False, "Coordenadas", "coordenadas_anp.csv no disponible",
