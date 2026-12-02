@@ -1,1 +1,5 @@
--r dashboard/requirements.txt
+streamlit
+pandas
+plotly
+requests
+pydeck
