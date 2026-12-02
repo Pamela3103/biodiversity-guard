@@ -13,7 +13,7 @@ st.set_page_config(
     page_title="Biodiversity Guard",
     page_icon="🌿",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="auto"
 )
 
 apply_global_styles()
@@ -131,21 +131,6 @@ with st.sidebar:
         'BIODIVERSITY</div>',
         unsafe_allow_html=True
     )
-    fig.update_xaxes(showgrid=False, zeroline=False,
-                     linecolor="#D8E2DC", ticks="outside", tickcolor="#D8E2DC")
-    fig.update_yaxes(showgrid=True, gridcolor="rgba(28,43,36,0.08)", zeroline=False)
-    return fig
-
-
-def vista_inicio():
-    _sub("Panorama general",
-         "Resumen ejecutivo: cuántas ANP se monitorean, deforestación histórica "
-         "acumulada, pérdida prevista para el último mes y cuántas ANP requieren "
-         "atención. Es el punto de entrada del tablero.")
-    if maestro is None:
-        st.warning("No se encontró el dataset maestro; se muestran solo datos de monitoreo.")
-    k = D.kpis_inicio(maestro if maestro is not None else monitoreo, monitoreo)
-    mes_txt = D.mes_legible(k["ultimo_mes"])
 
     st.markdown(
         '<div style="text-align:center; color:#A9D4B3; '
