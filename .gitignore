@@ -26,12 +26,6 @@ Thumbs.db
 # Logs y temporales
 *.log
 *.tmp
-
-# Material del curso (rúbrica, enunciado) — no versionar
-stfu/
-
-# Railway: tooling local de IaC (SDK de Node). No versionar ni subir en deploy.
-node_modules/
-package.json
-package-lock.json
-.railway/
+# Resultados provisionales de modelos
+data/processed/monitoreo_f1_2023.csv
+data/processed/umbrales_f1_p75.csv

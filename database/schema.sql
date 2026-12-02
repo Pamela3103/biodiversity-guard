@@ -75,11 +75,13 @@ CREATE TABLE public.datos_frente1 (
         FOREIGN KEY (anp_codi) REFERENCES public.anp (anp_codi)
 );
 
+
 CREATE TABLE public.datos_frente2 (
     id SERIAL NOT NULL,
     anp_codi VARCHAR,
     fecha DATE NOT NULL,
     area_mes_anterior DOUBLE PRECISION,
+    ilegal_ha DOUBLE PRECISION,
     num_eventos INTEGER,
     temp_media DOUBLE PRECISION,
     hr_media DOUBLE PRECISION,
@@ -94,10 +96,13 @@ CREATE TABLE public.datos_frente2 (
         FOREIGN KEY (anp_codi) REFERENCES public.anp (anp_codi)
 );
 
+);
+
 CREATE TABLE public.predicciones_frente1 (
     id SERIAL NOT NULL,
     anp_codi VARCHAR,
-    fecha_ejecucion TIMESTAMP WITHOUT TIME ZONE,
+    fecha_ejecucion TIMESTAMP WITHOUT TIME ZONE
+    DEFAULT CURRENT_TIMESTAMP,
     fecha_objetivo DATE NOT NULL,
     hectareas_estimadas DOUBLE PRECISION NOT NULL,
     modelo_utilizado VARCHAR,
@@ -109,7 +114,8 @@ CREATE TABLE public.predicciones_frente1 (
 CREATE TABLE public.predicciones_frente2 (
     id SERIAL NOT NULL,
     anp_codi VARCHAR,
-    fecha_ejecucion TIMESTAMP WITHOUT TIME ZONE,
+    fecha_ejecucion TIMESTAMP WITHOUT TIME ZONE
+    DEFAULT CURRENT_TIMESTAMP,
     fecha_observacion DATE NOT NULL,
     nivel_riesgo_estimado VARCHAR NOT NULL,
     modelo_utilizado VARCHAR,

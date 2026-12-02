@@ -1,8 +1,5 @@
-# Dependencias del DASHBOARD (Streamlit) para servirlo ya entrenado.
-# La API tiene su propio api/requirements.txt (más liviano); mantenerlos
-# separados reduce la RAM/tamaño de cada servicio y, por tanto, lo que factura.
-# El entrenamiento NO se despliega: usa src/requirements.txt solo en local.
-streamlit==1.67.0
-plotly==7.2.0
-pandas==2.2.3
-scikit-learn==1.9.1
+streamlit
+pandas
+plotly
+requests
+pydeck
